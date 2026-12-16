@@ -64,5 +64,9 @@ export const SCENES = [
     title: 'Prueba de impacto', concepts: ['Martillo instrumentado', 'FRF', 'Coherencia', 'Formas modales'],
     desc: 'Golpea un pedestal con el martillo instrumentado, obtén la FRF y descubre si opera en resonancia.',
   },
-  { id: 'planta', module: 'pdm', status: 'soon', icon: '🗺️', title: 'Planta: ruta predictiva', concepts: ['Tendencias', 'Alarmas ISO 20816', 'Curva P-F', 'Costos'] },
+  {
+    id: 'planta', module: 'pdm', order: 10, status: 'ok', icon: '🗺️', minutes: 30, lessons: 3,
+    title: 'Planta: ruta predictiva', concepts: ['Tendencias', 'Alarmas ISO 20816', 'Curva P-F', 'Costos'],
+    desc: 'Gestiona 6 máquinas durante 24 meses: rutas, tendencias, detección temprana y decisiones con costos.',
+  },
 ];

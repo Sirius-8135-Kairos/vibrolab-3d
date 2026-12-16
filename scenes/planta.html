@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Planta: ruta predictiva</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 1.2fr 1.2fr 0.9fr; } .stack { display: flex; flex-direction: column; flex: 1; min-height: 0; } .stack canvas { flex: 1; min-height: 0; }
+  #mlist tr { cursor: pointer; } #mlist tr.sel td { background: #1d3346; }
+  .zA { color: #2ecc71; } .zB { color: #c6d63a; } .zC { color: #f39c12; } .zD { color: #e74c3c; }
+  .actions div { font-size: 11.5px; padding: 2px 0; border-bottom: 1px solid #1c2733; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Mantenimiento predictivo · Planta: ruta de medición</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Programa de monitoreo</h3>
+      <div class="tiles"><div class="tile"><div class="tl">Mes</div><div class="tv" id="tMonth"></div></div><div class="tile"><div class="tl">Costo total</div><div class="tv" id="tCost"></div></div>
+        <div class="tile"><div class="tl">Fallas no planificadas</div><div class="tv" id="tFail"></div></div><div class="tile"><div class="tl">Intervenciones innecesarias</div><div class="tv" id="tWaste"></div></div></div>
+      <div class="btnrow"><button class="btn primary" id="btnRoute">▶ Ejecutar ruta del mes</button><button class="btn" id="btnNew">🎲 Nueva planta</button></div>
+      <div id="endBox"></div>
+    </section>
+    <section>
+      <h3>Máquinas</h3>
+      <table class="runs" id="mlist"></table>
+      <p class="hint">Clic en una fila o en la máquina 3D para ver sus tendencias.</p>
+    </section>
+    <section><h3>Costos</h3><div id="costBox" class="note"></div></section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div><div id="vpNote">El anillo de color de cada máquina indica su zona ISO en la última medición.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span id="trTitle">Tendencias</span></div><div class="stack"><canvas id="cvVel"></canvas><canvas id="cvGE"></canvas></div></div>
+      <div class="panel"><div class="ptitle"><span>Curva P-F</span><span class="note">condición vs tiempo (concepto)</span></div><canvas id="cvPF"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Última medición</span></div><div style="padding:8px 10px;overflow-y:auto" id="lastBox"></div></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Máquina seleccionada</h3>
+      <div id="selBox"></div>
+      <div class="btnrow"><button class="btn primary" id="btnPlan">🛠 Planificar intervención</button><button class="btn" id="btnUnplan">Cancelar</button></div>
+      <p class="note">La intervención se ejecuta en la próxima parada (mes siguiente). Si la máquina estaba sana, el costo se pierde.</p>
+      <div class="actions" id="actions"></div>
+    </section>
+    <section id="infoPanel"><h3>Teoría</h3><div id="info">
+      <p>El <b>mantenimiento predictivo</b> mide periódicamente la condición (vibración, temperatura, aceite…) para intervenir <b>justo a tiempo</b>.</p>
+      <ul><li><b>Curva P-F</b>: P = momento en que la falla es detectable; F = falla funcional. El intervalo P-F fija la frecuencia de medición (≤ P-F/2).</li>
+        <li><b>Velocidad global</b> (ISO 20816): alarma en zona C, peligro en D. Detecta tarde los rodamientos.</li>
+        <li><b>Envolvente (gE)</b>: detecta rodamientos meses antes que la velocidad.</li>
+        <li>Decidir con la <b>tendencia</b>, no con una sola medición.</li></ul></div></section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/planta/main.js"></script>
+</body>
+</html>
