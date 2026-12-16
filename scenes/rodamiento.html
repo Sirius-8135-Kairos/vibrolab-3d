@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Rodamiento ampliado</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>#charts { grid-template-columns: 1fr 1.3fr; } .seg button { font-size: 11px; padding: 5px 2px; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Componentes · Rodamiento ampliado</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Geometría del rodamiento</h3>
+      <div class="ctl"><div class="row"><span>Número de bolas n</span><output id="nOut"></output></div><input type="range" id="n" min="6" max="16" step="1" value="9" /></div>
+      <div class="ctl"><div class="row"><span>Diámetro de bola d</span><output id="dOut"></output></div><input type="range" id="d" min="4" max="14" step="0.02" value="7.94" /></div>
+      <div class="ctl"><div class="row"><span>Diámetro primitivo D</span><output id="DOut"></output></div><input type="range" id="D" min="25" max="60" step="0.02" value="39.04" /></div>
+      <div class="ctl"><div class="row"><span>Ángulo de contacto α</span><output id="alphaOut"></output></div><input type="range" id="alpha" min="0" max="40" step="1" value="0" /></div>
+      <div class="btnrow"><button class="btn sm" id="btn6205">SKF 6205</button><button class="btn sm" id="btn7210">7210 (α = 40°)</button></div>
+    </section>
+    <section>
+      <h3>Operación y defecto</h3>
+      <div class="ctl"><div class="row"><span>Velocidad del eje</span><output id="rpmOut"></output></div><input type="range" id="rpm" min="300" max="3600" step="10" value="1800" /></div>
+      <div class="seg" id="defSeg">
+        <button data-d="none" class="on">Sano</button><button data-d="outer">Pista ext.</button><button data-d="inner">Pista int.</button><button data-d="ball">Bola</button><button data-d="cage">Jaula</button>
+      </div>
+      <div class="ctl"><div class="row"><span>Etapa de degradación</span><output id="stageOut"></output></div><input type="range" id="stage" min="1" max="4" step="1" value="2" /></div>
+      <p class="note" id="stageDesc"></p>
+    </section>
+    <section>
+      <h3>Vista</h3>
+      <div class="ctl"><div class="row"><span>Cámara lenta</span><output id="vizOut"></output></div><input type="range" id="viz" min="0.02" max="1" step="0.01" value="0.15" /></div>
+      <label class="chk"><input type="checkbox" id="flash" checked /> Destellos en cada impacto</label>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div>
+      <div id="vpNote">Rodamiento ampliado (×20). Carga radial hacia abajo: la zona de carga está en la parte inferior.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span id="tTitle">Forma de onda</span>
+        <div class="tools"><select id="proc"><option value="raw">1 · Señal cruda (aceleración)</option><option value="bp">2 · Filtrada pasa-banda</option><option value="env" selected>3 · Envolvente</option></select></div></div>
+        <canvas id="cvTime"></canvas></div>
+      <div class="panel"><div class="ptitle"><span id="sTitle">Espectro</span>
+        <div class="tools"><select id="smode"><option value="acc">Espectro de aceleración</option><option value="env" selected>Espectro de envolvente</option></select>
+          <select id="sfmax"><option value="100">0–100 Hz</option><option value="300">0–300 Hz</option><option value="600" selected>0–600 Hz</option><option value="5000">0–5000 Hz</option></select>
+          <label class="chk"><input type="checkbox" id="mk" checked />Marcadores</label><label class="chk"><input type="checkbox" id="logY" />Log</label></div></div>
+        <canvas id="cvSpec"></canvas></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Frecuencias de defecto</h3>
+      <div class="tiles" id="ftiles"></div>
+      <div class="formula">r = (d/D)·cos α<br>FTF = ½·f₁·(1 − r)<br>BPFO = ½·n·f₁·(1 − r)<br>BPFI = ½·n·f₁·(1 + r)<br>BSF = (D/2d)·f₁·(1 − r²)</div>
+    </section>
+    <section>
+      <h3>Filtro de demodulación</h3>
+      <div class="ctl"><div class="row"><span>Banda inferior</span><output id="loOut"></output></div><input type="range" id="lo" min="200" max="5500" step="50" value="1800" /></div>
+      <div class="ctl"><div class="row"><span>Banda superior</span><output id="hiOut"></output></div><input type="range" id="hi" min="400" max="6000" step="50" value="3600" /></div>
+      <p class="note">La banda debe contener la resonancia que excitan los impactos (búscala como una "joroba" en el espectro de aceleración 0–5000 Hz).</p>
+    </section>
+    <section>
+      <h3>Indicadores</h3>
+      <div class="tiles"><div class="tile"><div class="tl">Aceleración RMS</div><div class="tv" id="tRms"></div></div>
+        <div class="tile"><div class="tl">Factor de cresta</div><div class="tv" id="tCf"></div></div></div>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/rodamiento/main.js"></script>
+</body>
+</html>

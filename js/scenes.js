@@ -39,7 +39,11 @@ export const SCENES = [
     concepts: ['14 fallas', 'Espectro, fase, forma de onda, órbita', 'ISO 10816-3', 'Casos de estudio'],
     desc: 'Máquina completa con desbalance, desalineación, holgura, rodamientos, resonancia, fallas eléctricas y más.',
   },
-  { id: 'rodamiento', module: 'comp', status: 'soon', icon: '⚙️', title: 'Rodamiento ampliado', concepts: ['Cinemática', 'BPFO/BPFI/BSF/FTF', 'Envolvente', 'Etapas de falla'] },
+  {
+    id: 'rodamiento', module: 'comp', order: 5, status: 'ok', icon: '⚙️', minutes: 35, lessons: 4,
+    title: 'Rodamiento ampliado', concepts: ['Cinemática', 'BPFO/BPFI/BSF/FTF', 'Envolvente', 'Etapas de falla'],
+    desc: 'Un rodamiento ×20 con geometría editable: de dónde salen las frecuencias de defecto y cómo detectarlas con la envolvente.',
+  },
   { id: 'turbo', module: 'comp', status: 'soon', icon: '🌪️', title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'] },
   { id: 'engranajes', module: 'comp', status: 'soon', icon: '🔩', title: 'Engranajes y correas', concepts: ['Frecuencia de engrane', 'Bandas laterales', 'Frecuencia de correa'] },
   { id: 'alineacion', module: 'corr', status: 'soon', icon: '📏', title: 'Alineación de ejes', concepts: ['Comparadores', 'Láser', 'Calzas', 'Pata coja'] },
