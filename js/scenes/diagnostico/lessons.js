@@ -1,5 +1,5 @@
 // =====================================================================
-//  MODO GUIADO: casos de estudio paso a paso
+//  MODO GUIADO (escena diagnóstico): casos de estudio paso a paso
 //  Cada caso parte de un síntoma; el estudiante interactúa (selecciona
 //  puntos, cambia vistas, responde preguntas) y descubre la falla.
 // =====================================================================
@@ -451,228 +451,20 @@ export const LESSONS = [
   },
 ];
 
-// =====================================================================
-//  Motor del tutorial
-// =====================================================================
-export class Tutorial {
-  constructor(app) {
-    this.app = app;
-    this.done = JSON.parse(localStorage.getItem('vibrolab_done') || '{}');
-    this.lesson = null; this.idx = 0; this.passed = false;
-    this.buildDOM();
-    setInterval(() => this.tick(), 400);
-  }
-
-  buildDOM() {
-    // tarjeta flotante
-    const card = (this.card = document.createElement('div'));
-    card.id = 'guide'; card.className = 'hidden';
-    card.innerHTML = `
-      <div class="gh"><span class="gtitle"></span>
-        <span class="gbtns"><button class="gmin" title="Minimizar">–</button><button class="gmenu" title="Menú de casos">☰</button><button class="gclose" title="Salir del modo guiado">✕</button></span></div>
-      <div class="gbody">
-        <div class="gprog"><div></div></div>
-        <div class="gstep"></div>
-        <div class="gtext"></div>
-        <div class="gquiz"></div>
-        <div class="gfeed"></div>
-        <div class="gnav"><button class="btn gprev">◀ Anterior</button><button class="btn ghint ghost">💡 Pista</button><button class="btn gnext">Siguiente ▶</button></div>
-      </div>`;
-    document.getElementById('viewport').appendChild(card);
-    card.querySelector('.gprev').onclick = () => this.go(this.idx - 1);
-    card.querySelector('.gnext').onclick = () => this.next();
-    card.querySelector('.ghint').onclick = () => this.showHint();
-    card.querySelector('.gmenu').onclick = () => this.openMenu();
-    card.querySelector('.gclose').onclick = () => this.exit();
-    card.querySelector('.gmin').onclick = () => card.classList.toggle('min');
-    // arrastrar
-    const gh = card.querySelector('.gh');
-    gh.addEventListener('pointerdown', (e) => {
-      if (e.target.tagName === 'BUTTON') return;
-      const r = card.getBoundingClientRect(), pr = card.parentElement.getBoundingClientRect();
-      const ox = e.clientX - r.left, oy = e.clientY - r.top;
-      const mv = (ev) => { card.style.left = `${ev.clientX - pr.left - ox}px`; card.style.top = `${ev.clientY - pr.top - oy}px`; };
-      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
-    });
-
-    // menú
-    const menu = (this.menu = document.createElement('div'));
-    menu.id = 'guideMenu'; menu.className = 'hidden';
-    document.body.appendChild(menu);
-  }
-
-  openMenu() {
-    const items = LESSONS.map((L, i) => {
-      const done = this.done[L.id];
-      const sub = L.fault ? (done ? `Falla: <b>${this.app.faultName(L.fault)}</b>` : 'Falla: <i>por descubrir…</i>') : 'Conceptos básicos';
-      return `<div class="gcase ${done ? 'done' : ''}" data-i="${i}"><div class="gnum">${done ? '✔' : i}</div>
-        <div><div class="gct">${L.title}</div><div class="gcs">${sub}</div></div></div>`;
-    }).join('');
-    this.menu.innerHTML = `<div class="gm-box"><div class="gm-h"><b>📘 Modo guiado · casos de estudio</b><button class="btn sm gm-x">✕</button></div>
-      <p class="hint">Cada caso empieza con un <b>síntoma</b> reportado en planta. Sigue los pasos, interactúa con la máquina y descubre la falla. Al final verás un resumen de su firma en <b>espectro, fase y forma de onda</b>.
-      Recomendación: empieza por el recorrido básico.</p>
-      <div class="gm-list">${items}</div>
-      <div class="gm-f"><span class="hint">${Object.keys(this.done).length} / ${LESSONS.length} completados</span><button class="btn sm gm-reset">Reiniciar progreso</button></div></div>`;
-    this.menu.classList.remove('hidden');
-    this.menu.querySelectorAll('.gcase').forEach((el) => (el.onclick = () => { this.menu.classList.add('hidden'); this.start(+el.dataset.i); }));
-    this.menu.querySelector('.gm-x').onclick = () => { this.menu.classList.add('hidden'); if (!this.lesson) this.app.setGuided(false); };
-    this.menu.querySelector('.gm-reset').onclick = () => { this.done = {}; localStorage.removeItem('vibrolab_done'); this.openMenu(); };
-    this.menu.onclick = (e) => { if (e.target === this.menu) this.menu.querySelector('.gm-x').click(); };
-  }
-
-  start(i) {
-    const L = (this.lesson = LESSONS[i]); this.li = i;
-    this.app.setGuided(true);
-    this.app.loadScenario({ faults: L.setup, rpm: L.rpm || 1780, defBrg: L.defBrg ?? 3 });
-    this.app.resetViews();
-    this.app.setCues(false);
-    this.card.classList.remove('hidden', 'min');
-    // paso 0 = presentación del síntoma, último = conclusión
-    this.steps = [
-      { intro: true, text: `<div class="gsym">🏭 <b>Síntoma reportado</b><br>${L.symptom}</div>` + (L.fault ? '<p>Tu misión: usar las herramientas de análisis para descubrir <b>qué falla tiene la máquina</b>. Sigue los pasos; muchos avanzan solos cuando haces la acción indicada.</p>' : '') },
-      ...L.steps,
-    ];
-    if (L.fault) this.steps.push({ conclusion: true });
-    this.go(0);
-  }
-
-  go(i) {
-    if (!this.lesson) return;
-    this.idx = Math.max(0, Math.min(this.steps.length - 1, i));
-    const st = this.steps[this.idx];
-    this.passed = !st.check && !st.quiz;
-    this.answered = false;
-    const c = this.card;
-    c.querySelector('.gtitle').textContent = this.lesson.title;
-    c.querySelector('.gprog div').style.width = `${((this.idx + 1) / this.steps.length) * 100}%`;
-    c.querySelector('.gstep').textContent = `Paso ${this.idx + 1} de ${this.steps.length}`;
-    c.querySelector('.gfeed').innerHTML = ''; c.querySelector('.gfeed').className = 'gfeed';
-    c.querySelector('.gquiz').innerHTML = '';
-    c.querySelector('.ghint').classList.toggle('hidden', !st.hint);
-    c.querySelector('.gprev').disabled = this.idx === 0;
-    if (st.conclusion) this.renderConclusion();
-    else {
-      this.renderText();
-      if (st.quiz) this.renderQuiz(st.quiz);
-    }
-    this.updateNext();
-    this.highlight();
-    c.querySelector('.gbody').scrollTop = 0;
-  }
-
-  renderText() {
-    const st = this.steps[this.idx];
-    const t = typeof st.text === 'function' ? st.text(this.app) : st.text;
-    const el = this.card.querySelector('.gtext');
-    if (el.innerHTML !== t) el.innerHTML = t;
-  }
-
-  renderQuiz(q) {
-    const box = this.card.querySelector('.gquiz');
-    box.innerHTML = q.options.map((o, i) => `<button class="gopt" data-i="${i}">${String.fromCharCode(65 + i)}) ${o}</button>`).join('');
-    box.querySelectorAll('.gopt').forEach((b) => (b.onclick = () => {
-      if (this.answered) return;
-      const i = +b.dataset.i, fb = this.card.querySelector('.gfeed');
-      if (i === q.correct) {
-        b.classList.add('ok'); this.answered = true; this.passed = true;
-        fb.className = 'gfeed ok'; fb.innerHTML = '✔ ' + q.explain;
-        box.querySelectorAll('.gopt').forEach((x) => (x.disabled = true));
-      } else {
-        b.classList.add('bad'); b.disabled = true;
-        fb.className = 'gfeed bad'; fb.innerHTML = '✘ No es correcto. Vuelve a observar los gráficos e inténtalo de nuevo.';
-      }
-      this.updateNext();
-    }));
-  }
-
-  renderConclusion() {
-    const L = this.lesson, s = L.summary;
-    this.app.setCues(true);
-    this.app.showInfo(L.fault);
-    this.done[L.id] = true; localStorage.setItem('vibrolab_done', JSON.stringify(this.done));
-    this.card.querySelector('.gtext').innerHTML = `
-      <div class="greveal">🔎 Diagnóstico: <b>${this.app.faultName(L.fault)}</b></div>
-      <table class="gsum">
-        <tr><th>📊 Espectro</th><td>${s.espectro}</td></tr>
-        <tr><th>🧭 Fase</th><td>${s.fase}</td></tr>
-        <tr><th>〰 Forma de onda</th><td>${s.tiempo}</td></tr>
-        <tr><th>◯ Órbita</th><td>${s.orbita}</td></tr>
-        <tr><th>🧊 En 3D</th><td>${s.causa3d}</td></tr>
-      </table>
-      <p class="hint">La teoría completa de esta falla está en el panel "Teoría y diagnóstico" (derecha). Activa la <b>Vista interna (rayos X)</b> para ver la causa.</p>`;
-    const nextL = LESSONS[this.li + 1];
-    this.card.querySelector('.gquiz').innerHTML = nextL
-      ? `<button class="btn gnextcase">Siguiente caso: ${nextL.title} ▶</button>` : '<p>🎓 ¡Has completado todos los casos!</p>';
-    const nb = this.card.querySelector('.gnextcase');
-    if (nb) nb.onclick = () => this.start(this.li + 1);
-  }
-
-  next() {
-    if (!this.passed) return;
-    if (this.idx < this.steps.length - 1) this.go(this.idx + 1);
-    else this.openMenu();
-  }
-
-  updateNext() {
-    const b = this.card.querySelector('.gnext'), st = this.steps[this.idx];
-    b.disabled = !this.passed;
-    b.textContent = this.idx === this.steps.length - 1 ? 'Menú de casos ☰' : 'Siguiente ▶';
-    b.classList.toggle('waiting', !this.passed);
-    if (!this.passed && st.check) b.textContent = 'Realiza la acción…';
-  }
-
-  showHint() {
-    const st = this.steps[this.idx];
-    if (!st.hint) return;
-    const fb = this.card.querySelector('.gfeed');
-    fb.className = 'gfeed hint'; fb.innerHTML = '💡 ' + st.hint(this.app);
-  }
-
-  // targets: selector CSS | pt:bd | brg:b
-  targets() {
-    const st = this.steps[this.idx]; if (!st || !st.target) return [];
-    const t = st.target;
-    if (t.startsWith('pt:')) {
-      const b = +t[3], d = +t[4];
-      return [document.querySelector(`#pointGrid button[data-b="${b}"][data-d="${d}"]`),
-        document.querySelector(`#phaseTable td[data-b="${b}"][data-d="${d}"]`), this.app.labelEl(b)];
-    }
-    if (t.startsWith('brg:')) return [this.app.labelEl(+t.slice(4))];
-    const el = document.querySelector(t);
-    if (!el) return [];
-    if (el.tagName === 'CANVAS') return [el.parentElement];
-    if (el.type === 'checkbox') return [el.parentElement];
-    return [el];
-  }
-
-  highlight() {
-    document.querySelectorAll('.tut-hl').forEach((e) => e.classList.remove('tut-hl'));
-    if (this.passed && this.steps[this.idx].check) return;
-    for (const el of this.targets()) if (el) el.classList.add('tut-hl');
-  }
-
-  tick() {
-    if (!this.lesson || this.card.classList.contains('hidden')) return;
-    const st = this.steps[this.idx];
-    if (!st.conclusion) this.renderText();
-    if (st.check && !this.passed && st.check(this.app)) {
-      this.passed = true;
-      const fb = this.card.querySelector('.gfeed');
-      fb.className = 'gfeed ok'; fb.innerHTML = '✔ ¡Bien hecho!';
-      this.updateNext();
-      const at = this.idx;
-      setTimeout(() => { if (this.idx === at && this.lesson) this.go(this.idx + 1); }, 1100);
-    }
-    this.highlight();
-  }
-
-  exit() {
-    this.lesson = null;
-    this.card.classList.add('hidden');
-    document.querySelectorAll('.tut-hl').forEach((e) => e.classList.remove('tut-hl'));
-    this.app.setCues(true);
-    this.app.setGuided(false);
-    this.app.loadScenario({ faults: {}, rpm: 1780, defBrg: 3 });
+// ---------------------------------------------------------- adaptación al motor genérico (core/guide.js)
+import { FAULTS } from './faults.js';
+const fname = (k) => FAULTS.find((f) => f.key === k).name;
+for (const L of LESSONS) {
+  L.intro = `<div class="gsym">🏭 <b>${L.fault ? 'Síntoma reportado' : 'Objetivo'}</b><br>${L.symptom}</div>` +
+    (L.fault ? '<p>Tu misión: usar las herramientas de análisis para descubrir <b>qué falla tiene la máquina</b>. Sigue los pasos; muchos avanzan solos cuando haces la acción indicada.</p>' : '');
+  if (L.fault) {
+    const s = L.summary;
+    L.conclusion = {
+      title: `🔎 Diagnóstico: <b>${fname(L.fault)}</b>`,
+      rows: [['📊 Espectro', s.espectro], ['🧭 Fase', s.fase], ['〰 Forma de onda', s.tiempo], ['◯ Órbita', s.orbita], ['🧊 En 3D', s.causa3d]],
+      note: 'La teoría completa de esta falla está en el panel "Teoría y diagnóstico" (derecha). Activa la <b>Vista interna (rayos X)</b> para ver la causa.',
+    };
+  } else {
+    L.conclusion = { title: '✅ Recorrido completado', note: 'Ya conoces la línea base de la máquina. Continúa con los casos de estudio.' };
   }
 }

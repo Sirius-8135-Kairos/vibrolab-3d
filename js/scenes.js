@@ -1,0 +1,41 @@
+// Registro de escenas del laboratorio
+export const MODULES = [
+  { id: 'fund', name: 'Fundamentos', desc: 'Los conceptos físicos y de procesamiento de señal sobre los que se apoya todo el análisis.' },
+  { id: 'corr', name: 'Corrección', desc: 'Del diagnóstico a la solución: procedimientos de campo.' },
+  { id: 'diag', name: 'Diagnóstico integrador', desc: 'Aplica todo lo aprendido en una máquina completa con fallas reales.' },
+  { id: 'comp', name: 'Componentes', desc: 'Escenas dedicadas a cada elemento de máquina.' },
+  { id: 'pdm', name: 'Mantenimiento predictivo', desc: 'Rutas, tendencias y decisiones de intervención.' },
+];
+
+export const SCENES = [
+  {
+    id: 'resonancia', module: 'fund', order: 1, status: 'ok', icon: '🌀', minutes: 25, lessons: 4,
+    title: 'Masa-resorte-amortiguador',
+    concepts: ['Frecuencia natural', 'Resonancia', 'Fase 0° → 90° → 180°', 'Amortiguamiento', 'Aislamiento'],
+    desc: 'El modelo de un grado de libertad: por qué las máquinas amplifican la vibración cerca de su frecuencia natural.',
+  },
+  {
+    id: 'espectro', module: 'fund', order: 2, status: 'ok', icon: '📊', minutes: 30, lessons: 5,
+    title: 'De la señal al espectro',
+    concepts: ['Tiempo vs frecuencia', 'Resolución Δf', 'Ventanas y fuga', 'Aliasing', 'Pico / pico-pico / RMS'],
+    desc: 'Cómo funciona la FFT de un analizador y cómo configurarlo para no engañarse.',
+  },
+  {
+    id: 'balanceo', module: 'corr', order: 3, status: 'ok', icon: '⚖️', minutes: 30, lessons: 2,
+    title: 'Balanceo en sitio',
+    concepts: ['Método de masa de prueba', 'Coeficiente de influencia', 'Diagrama polar', 'Tolerancia ISO 21940'],
+    desc: 'Balancea un rotor en un plano con el método vectorial de coeficientes de influencia.',
+  },
+  {
+    id: 'diagnostico', module: 'diag', order: 4, status: 'ok', icon: '🏭', minutes: 90, lessons: 15,
+    title: 'Diagnóstico de máquina: motor + bomba',
+    concepts: ['14 fallas', 'Espectro, fase, forma de onda, órbita', 'ISO 10816-3', 'Casos de estudio'],
+    desc: 'Máquina completa con desbalance, desalineación, holgura, rodamientos, resonancia, fallas eléctricas y más.',
+  },
+  { id: 'rodamiento', module: 'comp', status: 'soon', icon: '⚙️', title: 'Rodamiento ampliado', concepts: ['Cinemática', 'BPFO/BPFI/BSF/FTF', 'Envolvente', 'Etapas de falla'] },
+  { id: 'turbo', module: 'comp', status: 'soon', icon: '🌪️', title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'] },
+  { id: 'engranajes', module: 'comp', status: 'soon', icon: '🔩', title: 'Engranajes y correas', concepts: ['Frecuencia de engrane', 'Bandas laterales', 'Frecuencia de correa'] },
+  { id: 'alineacion', module: 'corr', status: 'soon', icon: '📏', title: 'Alineación de ejes', concepts: ['Comparadores', 'Láser', 'Calzas', 'Pata coja'] },
+  { id: 'impacto', module: 'corr', status: 'soon', icon: '🔨', title: 'Prueba de impacto', concepts: ['Martillo instrumentado', 'FRF', 'Modos'] },
+  { id: 'planta', module: 'pdm', status: 'soon', icon: '🗺️', title: 'Planta: ruta predictiva', concepts: ['Tendencias', 'Alarmas ISO 20816', 'Curva P-F', 'Costos'] },
+];

@@ -3,7 +3,7 @@
 //  4 cojinetes (rodamientos SKF 6205) · direcciones H, V, A
 //  Las señales se generan en VELOCIDAD (mm/s).
 // =====================================================================
-import { fft, ifft } from './fft.js';
+import { fft, ifft } from '../../core/fft.js';
 
 export const FS = 2560;          // Hz de muestreo  -> Fmax útil 1000 Hz
 export const N = 4096;           // muestras        -> resolución 0.625 Hz, 1.6 s

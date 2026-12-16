@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Diagnóstico de máquina</title>
+<link rel="stylesheet" href="../css/base.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html" title="Volver al laboratorio">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Diagnóstico de máquina: motor + bomba</small></div>
+  <div class="hdr-stats">
+    <button id="btnGuide" class="btn guide-btn">📘 Modo guiado</button>
+    <span id="hdrRpm">1780 RPM</span>
+    <span id="hdrF1">1X = 29.67 Hz</span>
+    <span id="hdrState" class="pill">Máquina sana</span>
+  </div>
+</header>
+
+<div id="app">
+  <!-- ============ PANEL IZQUIERDO: MÁQUINA Y FALLAS ============ -->
+  <aside id="left">
+    <section>
+      <h3>Condiciones de operación</h3>
+      <label class="row">Velocidad (RPM) <output id="rpmOut">1780</output></label>
+      <input type="range" id="rpm" min="300" max="3600" step="10" value="1780" />
+      <div class="row2">
+        <label>Red eléctrica
+          <select id="lineHz"><option value="60" selected>60 Hz</option><option value="50">50 Hz</option></select>
+        </label>
+        <label class="chk"><input type="checkbox" id="power" checked /> Motor energizado</label>
+      </div>
+      <label>Rodamiento con defecto (fallas de rodamiento)
+        <select id="defBrg">
+          <option value="0">1 · Motor lado libre</option>
+          <option value="1">2 · Motor lado acople</option>
+          <option value="2">3 · Bomba lado acople</option>
+          <option value="3" selected>4 · Bomba lado impulsor</option>
+        </select>
+      </label>
+      <div id="brgFreqs" class="mini"></div>
+    </section>
+
+    <section>
+      <h3>Fallas / disfuncionamientos <button id="btnReset" class="btn sm">Máquina sana</button></h3>
+      <p class="hint">Ajusta la severidad (0 = sin falla). Pulsa ⓘ para ver la teoría de cada falla.</p>
+      <div id="faultList"></div>
+    </section>
+
+    <section class="quiz">
+      <h3>Modo diagnóstico (ejercicio)</h3>
+      <p class="hint">Genera una falla oculta. Analiza espectro, fase, forma de onda y órbita, y luego emite tu diagnóstico.</p>
+      <button id="btnQuiz" class="btn">🎲 Generar falla misteriosa</button>
+      <div id="quizBox" class="hidden">
+        <select id="quizGuess"></select>
+        <div class="row2">
+          <button id="btnCheck" class="btn">Verificar</button>
+          <button id="btnReveal" class="btn ghost">Revelar</button>
+        </div>
+        <div id="quizMsg"></div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ CENTRO: 3D + GRÁFICOS ============ -->
+  <main>
+    <div id="viewport">
+      <div id="vpTools">
+        <label>Amplificación visual <input type="range" id="gain" min="0" max="5" step="0.1" value="1.5" /></label>
+        <label>Cámara lenta (rev/s) <input type="range" id="viz" min="0.05" max="3" step="0.05" value="0.6" /></label>
+        <label class="chk"><input type="checkbox" id="xray" /> Vista interna (rayos X)</label>
+        <label class="chk"><input type="checkbox" id="labels" checked /> Etiquetas</label>
+      </div>
+      <div id="isoLegend">
+        <b>ISO 10816-3 · Grupo 2, base rígida</b>
+        <div><i style="background:#2ecc71"></i>A &lt; 1.4 mm/s</div>
+        <div><i style="background:#c6d63a"></i>B 1.4 – 2.8</div>
+        <div><i style="background:#f39c12"></i>C 2.8 – 4.5</div>
+        <div><i style="background:#e74c3c"></i>D &gt; 4.5</div>
+      </div>
+      <div id="vpNote">El movimiento está amplificado y en cámara lenta para hacerlo visible. Arrastra para rotar · rueda para zoom.</div>
+    </div>
+
+    <div id="charts">
+      <div class="panel wide">
+        <div class="ptitle">
+          <span id="specTitle">Espectro FFT</span>
+          <div class="tools">
+            <select id="specMode">
+              <option value="vel">Velocidad (mm/s RMS)</option>
+              <option value="acc">Aceleración (g RMS)</option>
+              <option value="env">Envolvente (gE) – demodulación</option>
+            </select>
+            <select id="fmax">
+              <option value="100">0–100 Hz</option>
+              <option value="200">0–200 Hz</option>
+              <option value="400" selected>0–400 Hz</option>
+              <option value="800">0–800 Hz</option>
+              <option value="1250">0–1250 Hz</option>
+            </select>
+            <select id="xUnit">
+              <option value="Hz">Hz</option>
+              <option value="CPM">CPM</option>
+              <option value="ord">Órdenes (X)</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="mkH" checked />nX</label>
+            <label class="chk"><input type="checkbox" id="mkB" />Rodam.</label>
+            <label class="chk"><input type="checkbox" id="mkE" />2×LF</label>
+            <label class="chk"><input type="checkbox" id="logY" />Log</label>
+            <button id="btnFreeze" class="btn sm">⏸ Congelar</button>
+          </div>
+        </div>
+        <canvas id="cvSpec"></canvas>
+      </div>
+      <div class="panel">
+        <div class="ptitle"><span>Forma de onda</span>
+          <div class="tools"><select id="waveMode"><option value="vel">Velocidad</option><option value="acc">Aceleración</option></select></div>
+        </div>
+        <canvas id="cvWave"></canvas>
+      </div>
+      <div class="panel narrow">
+        <div class="ptitle"><span id="orbitTitle">Órbita (desplazamiento)</span></div>
+        <canvas id="cvOrbit"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ PANEL DERECHO: MEDICIÓN + DIAGNÓSTICO ============ -->
+  <aside id="right">
+    <section>
+      <h3>Punto de medición</h3>
+      <div id="pointGrid"></div>
+      <div id="overallBox">
+        <div class="ovTitle">Velocidad global (10–1000 Hz)</div>
+        <div class="ovVal"><span id="ovVal">0.00</span> <small>mm/s RMS</small></div>
+        <div id="isoBar"><div id="isoMark"></div></div>
+        <div id="ovZone"></div>
+        <div class="ovStats" id="ovStats"></div>
+      </div>
+    </section>
+    <section>
+      <h3>Tabla de amplitud y fase 1X</h3>
+      <p class="hint">Global mm/s RMS · 1X mm/s ∠ fase°. Clic para seleccionar el punto.</p>
+      <table id="phaseTable"></table>
+    </section>
+    <section id="infoPanel">
+      <h3>Teoría y diagnóstico</h3>
+      <div id="info"></div>
+    </section>
+  </aside>
+</div>
+
+<script type="module" src="../js/scenes/diagnostico/main.js"></script>
+</body>
+</html>

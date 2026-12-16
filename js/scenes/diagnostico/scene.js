@@ -3,92 +3,30 @@
 //  Ejes: x = eje del rotor (axial), y = vertical, z = horizontal radial
 // =====================================================================
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { createStage, std, cylX } from '../../core/stage.js';
 
 const SH = 1.2;                 // altura del eje
 const BRG_X = [-2.66, -0.84, 0.75, 1.9];
 const MOTOR_C = -1.75, PUMP_C = (BRG_X[2] + BRG_X[3]) / 2;
 
-const std = (color, metalness = 0.4, roughness = 0.5, extra = {}) =>
-  new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra });
-
-function cylX(r1, r2, len, seg = 40) {
-  const g = new THREE.CylinderGeometry(r1, r2, len, seg);
-  g.rotateZ(Math.PI / 2);
-  return g;
-}
-
 export class MachineScene {
   constructor(el) {
     this.el = el;
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
-    el.appendChild(r.domElement);
-    this.labelR = new CSS2DRenderer();
-    this.labelR.domElement.className = 'label-layer';
-    el.appendChild(this.labelR.domElement);
-
-    const sc = (this.scene = new THREE.Scene());
-    sc.background = new THREE.Color('#0d1218');
-    sc.fog = new THREE.Fog('#0d1218', 14, 32);
-    const pm = new THREE.PMREMGenerator(r);
-    sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-
-    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    this.camera.position.set(3.2, 3.6, 7.6);
-    this.controls = new OrbitControls(this.camera, r.domElement);
-    this.controls.target.set(0.1, 1.0, 0);
-    this.controls.enableDamping = true;
-    this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.minDistance = 2; this.controls.maxDistance = 20;
-
-    sc.add(new THREE.HemisphereLight('#bcd6ff', '#20262e', 0.7));
-    const dl = new THREE.DirectionalLight('#ffffff', 1.8);
-    dl.position.set(4, 9, 6); dl.castShadow = true;
-    dl.shadow.mapSize.set(2048, 2048);
-    Object.assign(dl.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
-    sc.add(dl);
+    const st = (this.stage = createStage(el, { camera: [3.2, 3.6, 7.6], target: [0.1, 1.0, 0], minDist: 2 }));
+    this.renderer = st.renderer; this.labelR = st.labelR; this.scene = st.scene;
+    this.camera = st.camera; this.controls = st.controls;
 
     this.shellMats = [];
     this.housings = [];
     this.build();
+    this.hideCues = false;
 
     // selección de cojinete con clic (sin arrastre)
-    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-    let down = null;
-    r.domElement.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
-    r.domElement.addEventListener('pointerup', (e) => {
-      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-      const rc = r.domElement.getBoundingClientRect();
-      ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
-      ray.setFromCamera(ndc, this.camera);
-      const hit = ray.intersectObjects(this.housings.map((h) => h.grp), true)[0];
-      if (!hit) return;
+    st.pickable(() => this.housings.map((h) => h.grp), (hit) => {
       let o = hit.object; while (o && o.userData.brg === undefined) o = o.parent;
       if (o && this.onPick) this.onPick(o.userData.brg);
     });
-    r.domElement.addEventListener('pointermove', (e) => {
-      if (e.buttons) return;
-      const rc = r.domElement.getBoundingClientRect();
-      ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
-      ray.setFromCamera(ndc, this.camera);
-      r.domElement.style.cursor = ray.intersectObjects(this.housings.map((h) => h.grp), true).length ? 'pointer' : '';
-    });
-    this.hideCues = false;
-
-    new ResizeObserver(() => this.resize()).observe(el);
-    this.resize();
-  }
-
-  resize() {
-    const w = this.el.clientWidth, h = this.el.clientHeight;
-    if (!w || !h) return;
-    this.renderer.setSize(w, h); this.labelR.setSize(w, h);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
 
   shell(color, m = 0.35, rgh = 0.55) {
@@ -103,9 +41,6 @@ export class MachineScene {
   build() {
     const sc = this.scene;
     // ---------- piso, cimentación y bancada ----------
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), std('#1a2029', 0, 0.95));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.5; floor.receiveShadow = true; sc.add(floor);
-    const grid = new THREE.GridHelper(60, 60, '#2a3644', '#1e2833'); grid.position.y = -0.495; sc.add(grid);
     this.mesh(new THREE.BoxGeometry(8.2, 0.5, 2.6), std('#6b6f73', 0, 0.9), sc, [0.2, -0.25, 0]);   // cimentación
     const steel = std('#2b3a4a', 0.6, 0.45);
     this.mesh(new THREE.BoxGeometry(7.4, 0.1, 1.6), steel, sc, [0.2, 0.25, 0]);      // placa base
@@ -478,8 +413,6 @@ export class MachineScene {
     }
 
     this.sensorRing.material.emissiveIntensity = 1 + 0.8 * Math.sin(performance.now() / 200);
-    this.controls.update();
-    this.renderer.render(this.scene, this.camera);
-    this.labelR.render(this.scene, this.camera);
+    this.stage.render();
   }
 }

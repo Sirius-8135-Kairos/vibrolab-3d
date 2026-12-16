@@ -1,9 +1,11 @@
 import { MachineScene } from './scene.js';
 import * as S from './sim.js';
-import { rmsSpectrum, envelope } from './fft.js';
-import { drawSpectrum, drawWave, drawOrbit } from './charts.js';
+import { rmsSpectrum, envelope } from '../../core/fft.js';
+import { drawSpectrum, drawWave, drawOrbit } from '../../core/charts.js';
+import { Guide } from '../../core/guide.js';
+import { markVisited } from '../../core/progress.js';
 import { FAULTS, GENERAL_INFO } from './faults.js';
-import { Tutorial } from './tutorial.js';
+import { LESSONS } from './lessons.js';
 
 // ------------------------------------------------------------------ estado
 const state = { rpm: 1780, lineHz: 60, power: true, defBrg: 3, faults: {}, sel: { b: 3, d: 1 } };
@@ -329,7 +331,30 @@ $('info').innerHTML = GENERAL_INFO;
 selectPoint(3, 1);
 window.addEventListener('resize', drawCharts);
 scene3d.onPick = (b) => selectPoint(b, state.sel.d);
-const tutorial = new Tutorial(app);
+// hooks del motor de lecciones
+app.startLesson = (L) => {
+  app.setGuided(true);
+  app.loadScenario({ faults: L.setup, rpm: L.rpm || 1780, defBrg: L.defBrg ?? 3 });
+  app.resetViews();
+  app.setCues(false);
+};
+app.conclude = (L) => { app.setCues(true); if (L.fault) app.showInfo(L.fault); };
+app.exitGuide = () => { app.setCues(true); app.setGuided(false); app.loadScenario({ faults: {}, rpm: 1780, defBrg: 3 }); };
+app.menuSub = (L, done) => L.fault ? (done ? `Falla: <b>${app.faultName(L.fault)}</b>` : 'Falla: <i>por descubrir…</i>') : 'Conceptos básicos';
+app.resolveTarget = (t) => {
+  if (t.startsWith('pt:')) {
+    const b = +t[3], d = +t[4];
+    return [document.querySelector(`#pointGrid button[data-b="${b}"][data-d="${d}"]`),
+      document.querySelector(`#phaseTable td[data-b="${b}"][data-d="${d}"]`), app.labelEl(b)];
+  }
+  if (t.startsWith('brg:')) return [app.labelEl(+t.slice(4))];
+  return null;
+};
+const tutorial = new Guide(app, LESSONS, {
+  scene: 'diagnostico', container: $('viewport'), title: 'Modo guiado · casos de estudio',
+  intro: 'Cada caso empieza con un <b>síntoma</b> reportado en planta. Sigue los pasos, interactúa con la máquina y descubre la falla. Al final verás un resumen de su firma en <b>espectro, fase y forma de onda</b>. Recomendación: empieza por el recorrido básico.',
+});
+markVisited('diagnostico');
 $('btnGuide').onclick = () => tutorial.openMenu();
 if (/modo=guiado/.test(location.search)) tutorial.openMenu();
 requestAnimationFrame(loop);
