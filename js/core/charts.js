@@ -40,12 +40,12 @@ export function drawSpectrum(cv, o) {
   const L = 54, R = 12, T = 16, B = 30, pw = w - L - R, ph = h - T - B;
   frame(ctx, L, T, pw, ph);
   const conv = o.xUnit === 'CPM' ? (f) => f * 60 : o.xUnit === 'ord' ? (f) => f / o.f1 : (f) => f;
-  const xmax = conv(o.fmax);
+  const fmin = o.fmin || 0, xmin = conv(fmin), xmax = conv(o.fmax);
   const kmax = Math.min(o.amp.length - 1, Math.floor(o.fmax / o.df));
-  const kmin = Math.ceil(1.5 / o.df);
+  const kmin = Math.max(Math.ceil(1.5 / o.df), Math.ceil(fmin / o.df));
   let amax = 0; for (let k = kmin; k <= kmax; k++) if (o.amp[k] > amax) amax = o.amp[k];
   amax = Math.max(amax * 1.18, o.minY || 0.05);
-  const X = (f) => L + (conv(f) / xmax) * pw;
+  const X = (f) => L + ((conv(f) - xmin) / (xmax - xmin)) * pw;
   const lmax = Math.log10(amax), lmin = lmax - 3.2;
   const Y = o.log
     ? (a) => T + ph * (1 - (Math.log10(Math.max(a, Math.pow(10, lmin))) - lmin) / (lmax - lmin))
@@ -53,9 +53,9 @@ export function drawSpectrum(cv, o) {
 
   // rejilla
   ctx.fillStyle = C.txt; ctx.strokeStyle = C.grid; ctx.textAlign = 'center';
-  const xs = niceStep(xmax, Math.max(4, Math.floor(pw / 80)));
-  for (let v = 0; v <= xmax + 1e-9; v += xs) {
-    const x = L + (v / xmax) * pw;
+  const xs = niceStep(xmax - xmin, Math.max(4, Math.floor(pw / 80)));
+  for (let v = Math.ceil(xmin / xs) * xs; v <= xmax + 1e-9; v += xs) {
+    const x = L + ((v - xmin) / (xmax - xmin)) * pw;
     ctx.beginPath(); ctx.moveTo(x + 0.5, T); ctx.lineTo(x + 0.5, T + ph); ctx.stroke();
     ctx.fillText(o.xUnit === 'ord' ? fmt(v, 1) : fmt(v, 0), x, T + ph + 13);
   }
@@ -82,7 +82,7 @@ export function drawSpectrum(cv, o) {
   ctx.save(); ctx.setLineDash([3, 4]); ctx.textAlign = 'left';
   let lastLabelX = -1e9, row = 0;
   for (const m of (o.markers || []).sort((a, b) => a.f - b.f)) {
-    if (m.f <= 0 || m.f > o.fmax) continue;
+    if (m.f <= fmin || m.f > o.fmax) continue;
     const x = X(m.f);
     ctx.strokeStyle = m.color; ctx.globalAlpha = 0.6;
     ctx.beginPath(); ctx.moveTo(x + 0.5, T); ctx.lineTo(x + 0.5, T + ph); ctx.stroke();
@@ -94,13 +94,14 @@ export function drawSpectrum(cv, o) {
   ctx.restore();
 
   // curva
+  const k0 = Math.floor(fmin / o.df);
   ctx.beginPath();
   ctx.moveTo(L, T + ph);
-  for (let k = 0; k <= kmax; k++) ctx.lineTo(X(k * o.df), Y(o.amp[k]));
+  for (let k = k0; k <= kmax; k++) ctx.lineTo(X(k * o.df), Y(o.amp[k]));
   ctx.lineTo(X(kmax * o.df), T + ph); ctx.closePath();
   ctx.fillStyle = C.fill; ctx.fill();
   ctx.beginPath();
-  for (let k = 0; k <= kmax; k++) { const x = X(k * o.df), y = Y(o.amp[k]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  for (let k = k0; k <= kmax; k++) { const x = X(k * o.df), y = Y(o.amp[k]); k > k0 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
   ctx.strokeStyle = C.line; ctx.lineWidth = 1.2; ctx.stroke();
 
   if (o.stems && kmax < 260) {
@@ -126,7 +127,7 @@ export function drawSpectrum(cv, o) {
 
   // cursor
   if (o.hoverX != null && o.hoverX > L && o.hoverX < L + pw) {
-    let f = ((o.hoverX - L) / pw) * xmax;
+    let f = xmin + ((o.hoverX - L) / pw) * (xmax - xmin);
     f = o.xUnit === 'CPM' ? f / 60 : o.xUnit === 'ord' ? f * o.f1 : f;
     let k = Math.round(f / o.df), best = k;
     for (let j = k - 3; j <= k + 3; j++) if (j > 0 && j <= kmax && o.amp[j] > o.amp[best]) best = j;

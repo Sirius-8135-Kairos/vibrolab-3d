@@ -49,7 +49,11 @@ export const SCENES = [
     title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'],
     desc: 'Arranque de un compresor: velocidad crítica, línea central del eje e inestabilidades de la película de aceite.',
   },
-  { id: 'engranajes', module: 'comp', status: 'soon', icon: '🔩', title: 'Engranajes y correas', concepts: ['Frecuencia de engrane', 'Bandas laterales', 'Frecuencia de correa'] },
+  {
+    id: 'engranajes', module: 'comp', order: 7, status: 'ok', icon: '🔩', minutes: 30, lessons: 4,
+    title: 'Engranajes y correas', concepts: ['Frecuencia de engrane', 'Bandas laterales', 'Diente roto', 'Frecuencia de correa'],
+    desc: 'Un reductor y una transmisión por correa: GMF, bandas laterales y fallas típicas de correas y poleas.',
+  },
   { id: 'alineacion', module: 'corr', status: 'soon', icon: '📏', title: 'Alineación de ejes', concepts: ['Comparadores', 'Láser', 'Calzas', 'Pata coja'] },
   { id: 'impacto', module: 'corr', status: 'soon', icon: '🔨', title: 'Prueba de impacto', concepts: ['Martillo instrumentado', 'FRF', 'Modos'] },
   { id: 'planta', module: 'pdm', status: 'soon', icon: '🗺️', title: 'Planta: ruta predictiva', concepts: ['Tendencias', 'Alarmas ISO 20816', 'Curva P-F', 'Costos'] },

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Engranajes y correas</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>#charts { grid-template-columns: 1fr 1.4fr; } .seg button { font-size: 11px; padding: 5px 2px; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Componentes · Engranajes y correas</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Transmisión</h3>
+      <div class="seg" id="machSeg"><button data-m="gear" class="on">⚙ Engranajes</button><button data-m="belt">➰ Correas</button></div>
+      <div class="ctl"><div class="row"><span>Velocidad de entrada</span><output id="rpmOut"></output></div><input type="range" id="rpm" min="300" max="3600" step="10" value="1500" /></div>
+    </section>
+    <section id="gearBox">
+      <h3>Engranes</h3>
+      <div class="ctl"><div class="row"><span>Dientes del piñón z₁</span><output id="z1Out"></output></div><input type="range" id="z1" min="12" max="40" step="1" value="20" /></div>
+      <div class="ctl"><div class="row"><span>Dientes de la rueda z₂</span><output id="z2Out"></output></div><input type="range" id="z2" min="30" max="90" step="1" value="53" /></div>
+      <div class="seg" id="gfSeg"><button data-f="none" class="on">Sano</button><button data-f="wear">Desgaste</button><button data-f="ecc">Rueda excéntrica</button><button data-f="tooth">Diente roto</button><button data-f="mis">Desalineado</button></div>
+    </section>
+    <section id="beltBox" class="hidden">
+      <h3>Poleas y correa</h3>
+      <div class="ctl"><div class="row"><span>Diámetro polea motriz d₁</span><output id="d1Out"></output></div><input type="range" id="d1" min="80" max="250" step="5" value="150" /></div>
+      <div class="ctl"><div class="row"><span>Diámetro polea conducida d₂</span><output id="d2Out"></output></div><input type="range" id="d2" min="100" max="450" step="5" value="300" /></div>
+      <div class="ctl"><div class="row"><span>Longitud de la correa L</span><output id="LOut"></output></div><input type="range" id="L" min="1200" max="3000" step="10" value="1900" /></div>
+      <div class="seg" id="bfSeg"><button data-f="none" class="on">Sana</button><button data-f="worn">Correa gastada</button><button data-f="ecc">Polea excéntrica</button><button data-f="mis">Poleas desalineadas</button></div>
+    </section>
+    <section>
+      <div class="ctl"><div class="row"><span>Severidad de la falla</span><output id="sevOut"></output></div><input type="range" id="sev" min="0" max="1" step="0.05" value="0.7" /></div>
+      <div class="ctl"><div class="row"><span>Cámara lenta</span><output id="vizOut"></output></div><input type="range" id="viz" min="0.02" max="1" step="0.01" value="0.12" /></div>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div><div id="vpNote">Las fallas se exageran visualmente.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span id="wTitle">Forma de onda</span></div><canvas id="cvWave"></canvas></div>
+      <div class="panel"><div class="ptitle"><span id="sTitle">Espectro</span>
+        <div class="tools"><select id="zoom"></select><label class="chk"><input type="checkbox" id="mk" checked />Marcadores</label><label class="chk"><input type="checkbox" id="logY" />Log</label></div></div>
+        <canvas id="cvSpec"></canvas></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section><h3>Frecuencias características</h3><div class="tiles" id="ftiles"></div><div class="formula" id="formula"></div></section>
+    <section id="infoPanel"><h3>Teoría</h3><div id="info"></div></section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/engranajes/main.js"></script>
+</body>
+</html>
