@@ -103,6 +103,10 @@ export function drawSpectrum(cv, o) {
   for (let k = 0; k <= kmax; k++) { const x = X(k * o.df), y = Y(o.amp[k]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
   ctx.strokeStyle = C.line; ctx.lineWidth = 1.2; ctx.stroke();
 
+  if (o.stems && kmax < 260) {
+    ctx.fillStyle = '#9fdcff';
+    for (let k = 1; k <= kmax; k++) { ctx.beginPath(); ctx.arc(X(k * o.df), Y(o.amp[k]), 2.2, 0, Math.PI * 2); ctx.fill(); }
+  }
   // etiquetas de picos principales
   const peaks = [];
   for (let k = Math.max(kmin, 2); k < kmax; k++) {
@@ -116,7 +120,8 @@ export function drawSpectrum(cv, o) {
     const x = X(k * o.df), y = Y(o.amp[k]);
     if (used.some((u) => Math.abs(u - x) < 40)) continue;
     used.push(x);
-    ctx.fillText(`${(interpPeak(o.amp, k, o.df) / o.f1).toFixed(2)}X`, x, Math.max(T + 30, y - 4));
+    const fp = interpPeak(o.amp, k, o.df);
+    ctx.fillText(o.peakFmt ? o.peakFmt(fp, o.amp[k]) : `${(fp / o.f1).toFixed(2)}X`, x, Math.max(T + 30, y - 4));
   }
 
   // cursor
@@ -128,7 +133,7 @@ export function drawSpectrum(cv, o) {
     const fb = best > 0 && best < o.amp.length - 1 ? interpPeak(o.amp, best, o.df) : best * o.df, x = X(fb), y = Y(o.amp[best]);
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(x + 0.5, T); ctx.lineTo(x + 0.5, T + ph); ctx.stroke();
     ctx.fillStyle = C.hover; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
-    const txt = `${fb.toFixed(2)} Hz · ${(fb * 60).toFixed(0)} CPM · ${(fb / o.f1).toFixed(2)}X · ${o.amp[best].toFixed(3)} ${o.unitShort}`;
+    const txt = `${fb.toFixed(2)} Hz · ${(fb * 60).toFixed(0)} CPM${o.f1 ? ` · ${(fb / o.f1).toFixed(2)}X` : ''} · ${o.amp[best].toFixed(3)} ${o.unitShort}`;
     ctx.font = '12px Segoe UI, system-ui'; const tw = ctx.measureText(txt).width + 12;
     const bx = Math.min(Math.max(x - tw / 2, L + 2), L + pw - tw - 2);
     ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(bx, T + ph - 22, tw, 18);
@@ -211,4 +216,128 @@ export function drawOrbit(cv, o) {
   ctx.textAlign = 'right';
   ctx.fillText(`±${lim.toFixed(0)} µm`, cx + S / 2, cy + S / 2 + 13);
   ctx.fillText('● keyphasor', cx + S / 2, cy + S / 2 + 25);
+}
+
+// =====================================================================
+//  Gráfico genérico de curvas XY (tiempo, Bode, decaimiento, etc.)
+//  o: { series:[{x, y, color, width, dash, label}], xRange:[a,b], yRange?:[a,b], xLabel, yLabel,
+//       logX, logY, markers:[{x,label,color}], points:[{x,y,color,label,r}], hlines:[{y,color,label,dash}],
+//       yTicks?:[valores], symmetric?:bool, legend?:bool }
+// =====================================================================
+export function drawLines(cv, o) {
+  const { ctx, w, h } = prep(cv);
+  const L = o.left ?? 52, R = 12, T = o.top ?? 14, B = 30, pw = w - L - R, ph = h - T - B;
+  frame(ctx, L, T, pw, ph);
+  const [x0, x1] = o.xRange;
+  let y0, y1;
+  if (o.yRange) [y0, y1] = o.yRange;
+  else {
+    y0 = Infinity; y1 = -Infinity;
+    for (const s of o.series) for (let i = 0; i < s.y.length; i++) { const v = s.y[i]; if (Number.isFinite(v)) { if (v < y0) y0 = v; if (v > y1) y1 = v; } }
+    if (!Number.isFinite(y0)) { y0 = -1; y1 = 1; }
+    if (o.symmetric) { const m = Math.max(Math.abs(y0), Math.abs(y1), o.minSpan || 1e-6) * 1.1; y0 = -m; y1 = m; }
+    else { const pad = (y1 - y0) * 0.08 || Math.abs(y1) * 0.1 || 1; y0 -= pad; y1 += pad; if (o.zeroBase) y0 = 0; }
+  }
+  const lx = (v) => Math.log10(Math.max(v, 1e-12));
+  const X = o.logX ? (v) => L + ((lx(v) - lx(x0)) / (lx(x1) - lx(x0))) * pw : (v) => L + ((v - x0) / (x1 - x0)) * pw;
+  const Y = o.logY ? (v) => T + ph * (1 - (lx(v) - lx(y0)) / (lx(y1) - lx(y0))) : (v) => T + ph * (1 - (v - y0) / (y1 - y0));
+
+  ctx.strokeStyle = C.grid; ctx.fillStyle = C.txt; ctx.textAlign = 'center';
+  const xt = [];
+  if (o.logX) {
+    for (let e = Math.floor(lx(x0)); e <= Math.ceil(lx(x1)); e++) for (const m of [1, 2, 5]) { const v = m * Math.pow(10, e); if (v >= x0 && v <= x1) xt.push(v); }
+  } else { const st = niceStep(x1 - x0, Math.max(3, Math.floor(pw / 75))); for (let v = Math.ceil(x0 / st) * st; v <= x1 + 1e-9; v += st) xt.push(v); }
+  for (const v of xt) {
+    const x = X(v); ctx.beginPath(); ctx.moveTo(x + 0.5, T); ctx.lineTo(x + 0.5, T + ph); ctx.stroke();
+    ctx.fillText(o.xFmt ? o.xFmt(v) : fmt(v, 1), x, T + ph + 13);
+  }
+  if (o.xLabel) ctx.fillText(o.xLabel, L + pw / 2, T + ph + 26);
+  ctx.textAlign = 'right';
+  let yt = o.yTicks;
+  if (!yt) {
+    yt = [];
+    if (o.logY) { for (let e = Math.floor(lx(y0)); e <= Math.ceil(lx(y1)); e++) { const v = Math.pow(10, e); if (v >= y0 && v <= y1) yt.push(v); } }
+    else { const st = niceStep(y1 - y0, Math.max(2, Math.floor(ph / 32))); for (let v = Math.ceil(y0 / st) * st; v <= y1 + 1e-9; v += st) yt.push(Math.abs(v) < st * 1e-6 ? 0 : v); }
+  }
+  for (const v of yt) {
+    const y = Y(v); ctx.beginPath(); ctx.moveTo(L, y + 0.5); ctx.lineTo(L + pw, y + 0.5); ctx.stroke();
+    ctx.fillText(o.yFmt ? o.yFmt(v) : fmt(v), L - 4, y + 4);
+  }
+  if (o.yLabel) { ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(o.yLabel, 0, 0); ctx.restore(); }
+
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  for (const hl of o.hlines || []) {
+    const y = Y(hl.y); ctx.setLineDash(hl.dash || [4, 4]); ctx.strokeStyle = hl.color; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+    ctx.setLineDash([]); if (hl.label) { ctx.fillStyle = hl.color; ctx.textAlign = 'left'; ctx.fillText(hl.label, L + 4, y - 3); }
+  }
+  for (const m of o.markers || []) {
+    if (m.x < x0 || m.x > x1) continue;
+    const x = X(m.x); ctx.setLineDash([3, 4]); ctx.strokeStyle = m.color; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = m.color; ctx.textAlign = 'left'; ctx.fillText(m.label, x + 3, T + 11);
+  }
+  for (const s of o.series) {
+    ctx.beginPath(); let started = false;
+    for (let i = 0; i < s.y.length; i++) {
+      const xv = s.x[i], yv = s.y[i];
+      if (!Number.isFinite(yv) || (o.logX && xv <= 0)) { started = false; continue; }
+      const x = X(xv), y = Y(yv);
+      started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true;
+    }
+    ctx.setLineDash(s.dash || []); ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.5; ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+  for (const p of o.points || []) {
+    const x = X(p.x), y = Y(p.y);
+    if (x < L - 2 || x > L + pw + 2) continue;
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(x, Math.min(Math.max(y, T), T + ph), p.r || 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.stroke();
+    if (p.label) { ctx.fillStyle = '#fff'; ctx.textAlign = x > L + pw * 0.7 ? 'right' : 'left'; ctx.fillText(p.label, x + (x > L + pw * 0.7 ? -9 : 9), Math.min(Math.max(y, T + 10), T + ph) - 6); }
+  }
+  if (o.legend !== false) {
+    let lx0 = L + 8; ctx.textAlign = 'left';
+    for (const s of o.series) {
+      if (!s.label) continue;
+      ctx.fillStyle = s.color; ctx.fillRect(lx0, T + 6, 14, 3);
+      ctx.fillStyle = C.txt; ctx.fillText(s.label, lx0 + 18, T + 11);
+      lx0 += ctx.measureText(s.label).width + 34;
+    }
+  }
+  return { X, Y, L, T, pw, ph };
+}
+
+// =====================================================================
+//  Diagrama polar (balanceo): 0° arriba, ángulos en sentido horario
+//  o: { max, unit, vectors:[{amp, deg, color, label, from?:{amp,deg}, dash, width}], ticks:12 }
+// =====================================================================
+export function drawPolar(cv, o) {
+  const { ctx, w, h } = prep(cv);
+  const R = Math.min(w, h) / 2 - 26, cx = w / 2, cy = h / 2 + 2;
+  const P = (amp, deg) => { const a = (deg * Math.PI) / 180, r = (amp / o.max) * R; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  ctx.fillStyle = C.bg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = C.grid; ctx.fillStyle = C.txt; ctx.textAlign = 'center';
+  for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.arc(cx, cy, (R * k) / 4, 0, Math.PI * 2); ctx.stroke(); }
+  const n = o.ticks || 12;
+  for (let i = 0; i < n; i++) {
+    const d = (360 / n) * i, [x, y] = P(o.max, d), [xl, yl] = P(o.max * 1.12, d);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillText(d + '°', xl, yl + 4);
+  }
+  ctx.textAlign = 'left'; ctx.fillText(`${fmt(o.max)} ${o.unit || ''}`, cx + 4, cy - R + 12);
+  for (const v of o.vectors) {
+    const [x0, y0] = v.from ? P(v.from.amp, v.from.deg) : [cx, cy];
+    const fromXY = v.from ? [x0, y0] : [cx, cy];
+    // punta = origen + vector
+    const a = (v.deg * Math.PI) / 180, r = (v.amp / o.max) * R;
+    const x1 = fromXY[0] + r * Math.sin(a), y1 = fromXY[1] - r * Math.cos(a);
+    ctx.strokeStyle = v.color; ctx.fillStyle = v.color; ctx.lineWidth = v.width || 2; ctx.setLineDash(v.dash || []);
+    ctx.beginPath(); ctx.moveTo(fromXY[0], fromXY[1]); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+    const ang = Math.atan2(y1 - fromXY[1], x1 - fromXY[0]);
+    if (r > 6) {
+      ctx.beginPath(); ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - 9 * Math.cos(ang - 0.4), y1 - 9 * Math.sin(ang - 0.4));
+      ctx.lineTo(x1 - 9 * Math.cos(ang + 0.4), y1 - 9 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
+    }
+    if (v.label) { ctx.font = 'bold 11px Segoe UI, system-ui'; ctx.fillText(v.label, x1 + 6, y1 - 4); ctx.font = '11px Segoe UI, system-ui, sans-serif'; }
+  }
+  ctx.lineWidth = 1;
 }

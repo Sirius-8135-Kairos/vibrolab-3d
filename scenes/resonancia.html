@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Masa-resorte-amortiguador</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 1.15fr 1fr 1fr; }
+  .stack { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .stack canvas { flex: 1; min-height: 0; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Fundamentos · Masa-resorte-amortiguador</small></div>
+  <div class="hdr-stats">
+    <button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button>
+    <span id="hdrInfo"></span>
+  </div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Sistema</h3>
+      <div class="ctl"><div class="row"><span>Masa m</span><output id="mOut"></output></div>
+        <input type="range" id="m" min="5" max="40" step="0.5" value="10" /></div>
+      <div class="ctl"><div class="row"><span>Rigidez k</span><output id="kOut"></output></div>
+        <input type="range" id="k" min="500" max="8000" step="50" value="2000" /></div>
+      <div class="ctl"><div class="row"><span>Amortiguamiento ζ</span><output id="zOut"></output></div>
+        <input type="range" id="z" min="0.01" max="0.6" step="0.005" value="0.05" />
+        <small>c = 2ζ√(k·m) = <span id="cOut"></span></small></div>
+      <div class="formula">f<sub>n</sub> = (1/2π)·√(k/m) = <b id="fnF"></b></div>
+    </section>
+    <section>
+      <h3>Excitación</h3>
+      <div class="seg" id="modeSeg">
+        <button data-m="unb" class="on">Desbalance rotatorio</button>
+        <button data-m="force">Fuerza constante</button>
+      </div>
+      <p class="note" id="modeNote"></p>
+      <div class="ctl"><div class="row"><span>Frecuencia de excitación</span><output id="fOut"></output></div>
+        <input type="range" id="f" min="0" max="6" step="0.01" value="1" /></div>
+      <div class="btnrow">
+        <button class="btn" id="btnStop">⏹ Excitación a 0</button>
+        <button class="btn" id="btnFn">↦ Ir a f = fn</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="btnHit">🔨 Golpe (vibración libre)</button>
+        <button class="btn" id="btnCalm">Detener movimiento</button>
+      </div>
+    </section>
+    <section>
+      <h3>Vista</h3>
+      <div class="ctl"><div class="row"><span>Amplificación visual</span><output id="gOut"></output></div>
+        <input type="range" id="gain" min="0.5" max="5" step="0.1" value="1" /></div>
+      <label class="chk"><input type="checkbox" id="showTR" /> Mostrar transmisibilidad en Bode</label><br>
+      <label class="chk"><input type="checkbox" id="logF" /> Eje de frecuencia logarítmico</label>
+    </section>
+  </aside>
+
+  <main>
+    <div id="viewport">
+      <div class="vpOverlay" style="left:8px;top:8px" id="vpInfo"></div>
+      <div id="vpNote">Tiempo real (sin cámara lenta). El registrador de papel dibuja el desplazamiento de la masa.</div>
+    </div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Fuerza y respuesta en el tiempo</span><span class="note" id="phaseNote"></span></div><canvas id="cvTime"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Respuesta en frecuencia (Bode)</span></div>
+        <div class="stack"><canvas id="cvBodeA"></canvas><canvas id="cvBodeP"></canvas></div></div>
+      <div class="panel"><div class="ptitle"><span>Vibración libre (decaimiento)</span><span class="note" id="decNote"></span></div><canvas id="cvDecay"></canvas></div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <section>
+      <h3>Lecturas</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Frecuencia natural f<sub>n</sub></div><div class="tv" id="tFn"></div></div>
+        <div class="tile"><div class="tl">Excitación f</div><div class="tv" id="tF"></div></div>
+        <div class="tile"><div class="tl">Razón r = f / f<sub>n</sub></div><div class="tv" id="tR"></div></div>
+        <div class="tile"><div class="tl">Factor de amplificación</div><div class="tv" id="tQ"></div></div>
+        <div class="tile"><div class="tl">Amplitud medida</div><div class="tv" id="tX"></div></div>
+        <div class="tile"><div class="tl">Amplitud teórica</div><div class="tv" id="tXt"></div></div>
+        <div class="tile"><div class="tl">Fase (retraso de x vs F)</div><div class="tv" id="tPh"></div></div>
+        <div class="tile"><div class="tl">Transmisibilidad TR</div><div class="tv" id="tTR"></div></div>
+      </div>
+    </section>
+    <section>
+      <h3>Zona de operación</h3>
+      <div id="zone" class="alert info"></div>
+    </section>
+    <section id="infoPanel">
+      <h3>Teoría</h3>
+      <div id="info">
+        <p>Un sistema de <b>un grado de libertad</b> se describe con:</p>
+        <div class="formula">m·ẍ + c·ẋ + k·x = F(t)</div>
+        <p>Con excitación armónica de frecuencia f, la respuesta estacionaria tiene la misma frecuencia, una amplitud <b>X = (F₀/k)·H(r)</b> y un <b>retraso de fase φ</b>:</p>
+        <div class="formula">H(r) = 1 / √((1−r²)² + (2ζr)²)<br>φ = atan(2ζr / (1−r²))</div>
+        <ul>
+          <li><b>r ≪ 1</b>: controla la rigidez; x sigue a F (φ ≈ 0°).</li>
+          <li><b>r = 1</b>: resonancia; solo el amortiguamiento limita la amplitud (Q = 1/2ζ); φ = 90°.</li>
+          <li><b>r ≫ 1</b>: controla la masa; x opuesta a F (φ ≈ 180°).</li>
+        </ul>
+        <p>Con <b>desbalance rotatorio</b> la fuerza crece con ω² (F = m<sub>e</sub>·e·ω²), así que a alta velocidad la amplitud tiende a m<sub>e</sub>·e/m en vez de a cero.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/resonancia/main.js"></script>
+</body>
+</html>

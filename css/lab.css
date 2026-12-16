@@ -1,0 +1,34 @@
+/* Componentes comunes de las escenas del laboratorio */
+.ctl { margin: 8px 0 2px; }
+.ctl .row { display: flex; justify-content: space-between; align-items: baseline; }
+.ctl .row span { color: var(--txt); }
+.ctl .row output { font-size: 12.5px; }
+.ctl small { color: var(--mut); font-size: 11px; display: block; margin-top: -2px; }
+.seg { display: flex; gap: 0; margin: 4px 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { flex: 1; background: var(--panel2); color: var(--txt); border: none; border-right: 1px solid var(--line); padding: 5px 4px; cursor: pointer; font-size: 12px; }
+.seg button:last-child { border-right: none; }
+.seg button.on { background: var(--acc); color: #04121c; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tile { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.tile .tl { color: var(--mut); font-size: 11px; }
+.tile .tv { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .tv small { font-size: 11px; color: var(--mut); font-weight: 400; }
+.tile.wide { grid-column: 1 / 3; }
+.formula { background: #10171f; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 12px; color: #cfe3f2; margin: 6px 0; line-height: 1.6; }
+.formula b { color: #ffd54f; }
+.btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.btn.primary { background: #3f7fd6; border-color: #5a95e6; font-weight: 600; }
+.btn.warn { background: #7a3d16; border-color: #a85a24; }
+.btn:disabled { opacity: .45; cursor: default; }
+.note { color: var(--mut); font-size: 11.5px; margin: 6px 0; }
+.alert { padding: 6px 8px; border-radius: 6px; font-size: 12px; margin: 6px 0; }
+.alert.ok { background: #183a26; color: #a5f0c0; }
+.alert.bad { background: #3d1c1c; color: #ffaaaa; }
+.alert.info { background: #172a3d; color: #a9d6f5; }
+table.runs { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+table.runs th { color: var(--mut); font-weight: 500; text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+table.runs td { padding: 4px; border-bottom: 1px solid #1c2733; }
+.viewBtns { position: absolute; bottom: 8px; right: 8px; z-index: 5; display: flex; gap: 4px; }
+.viewBtns .btn { background: rgba(13,19,26,.85); }
+.vpOverlay { position: absolute; z-index: 5; background: rgba(13, 19, 26, .85); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; }
