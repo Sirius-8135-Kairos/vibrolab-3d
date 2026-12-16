@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Prueba de impacto</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>#charts { grid-template-columns: 0.9fr 1.3fr 1fr; } .stack { display: flex; flex-direction: column; flex: 1; min-height: 0; } .stack canvas { flex: 1; min-height: 0; } .seg button { font-size: 11px; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Corrección · Prueba de impacto (bump test)</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Martillo instrumentado</h3>
+      <div class="seg" id="tipSeg"><button data-t="rubber">Goma</button><button data-t="plastic" class="on">Plástico</button><button data-t="steel">Acero</button></div>
+      <p class="note" id="tipNote"></p>
+      <label>Punto de golpe
+        <select id="pt"><option value="A">A · arriba, X</option><option value="B">B · media altura, X</option><option value="C">C · arriba, Z</option><option value="D">D · cerca de la base, X</option></select></label>
+      <label>Respuesta (acelerómetro arriba)
+        <select id="resp"><option value="A">Dirección X</option><option value="C">Dirección Z</option></select></label>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="dbl" /> Simular doble golpe (rebote)</label>
+      <div class="btnrow"><button class="btn primary" id="btnHit">🔨 Golpear</button><button class="btn" id="btnReset">Borrar promedios</button></div>
+      <p class="hint">También puedes hacer clic sobre un punto amarillo (A–D) en la escena para golpear allí.</p>
+    </section>
+    <section>
+      <h3>Formas modales</h3>
+      <div class="seg" id="modeSeg"><button data-m="-1" class="on">Respuesta</button><button data-m="0">Modo 1</button><button data-m="1">Modo 2</button><button data-m="2">Modo 3</button></div>
+      <p class="note">Anima la deformación de cada modo (exagerada).</p>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div><div id="vpNote">Pedestal de una bomba. Velocidad de operación: 1780 RPM (29.7 Hz).</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Último golpe (tiempo)</span></div><div class="stack"><canvas id="cvF"></canvas><canvas id="cvX"></canvas></div></div>
+      <div class="panel"><div class="ptitle"><span id="frfTitle">FRF (acelerancia) promediada</span><label class="chk"><input type="checkbox" id="logY" checked />Log</label></div><canvas id="cvFrf"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Fase y coherencia</span></div><div class="stack"><canvas id="cvPh"></canvas><canvas id="cvCoh"></canvas></div></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Lecturas</h3>
+      <div class="tiles"><div class="tile"><div class="tl">Promedios</div><div class="tv" id="tN">0</div></div><div class="tile"><div class="tl">Coherencia media</div><div class="tv" id="tC">—</div></div></div>
+      <table class="runs" id="peaks" style="margin-top:8px"></table>
+    </section>
+    <section id="infoPanel"><h3>Teoría</h3><div id="info">
+      <p>La <b>prueba de impacto</b> mide las frecuencias naturales de una estructura con la máquina detenida: se golpea con un martillo que mide la fuerza F(t) y un acelerómetro mide la respuesta x(t).</p>
+      <div class="formula">FRF: H(f) = X(f) / F(f)<br>Estimador H1 = S<sub>xf</sub> / S<sub>ff</sub> (promediado)<br>Coherencia γ² = |S<sub>xf</sub>|² / (S<sub>ff</sub>·S<sub>xx</sub>)</div>
+      <ul><li>Picos de |H| = <b>frecuencias naturales</b>; la fase cambia 180° en cada una.</li>
+        <li>La <b>punta</b> del martillo fija el rango excitado: goma → bajas frecuencias; acero → altas.</li>
+        <li><b>Coherencia</b> cercana a 1 = medición confiable; baja = ruido, falta de excitación o doble golpe.</li>
+        <li>Regla: ninguna frecuencia natural a ±10–20 % de las frecuencias de excitación (1X, 2X, paso de álabes…).</li></ul></div></section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/impacto/main.js"></script>
+</body>
+</html>

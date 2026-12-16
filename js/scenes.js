@@ -59,6 +59,10 @@ export const SCENES = [
     title: 'Alineación de ejes', concepts: ['Pata coja', 'Láser', 'Calzas', 'Tolerancias'],
     desc: 'Corrige la pata coja y alinea un motor con láser: calzas y movimientos por triángulos semejantes.',
   },
-  { id: 'impacto', module: 'corr', status: 'soon', icon: '🔨', title: 'Prueba de impacto', concepts: ['Martillo instrumentado', 'FRF', 'Modos'] },
+  {
+    id: 'impacto', module: 'corr', order: 9, status: 'ok', icon: '🔨', minutes: 25, lessons: 3,
+    title: 'Prueba de impacto', concepts: ['Martillo instrumentado', 'FRF', 'Coherencia', 'Formas modales'],
+    desc: 'Golpea un pedestal con el martillo instrumentado, obtén la FRF y descubre si opera en resonancia.',
+  },
   { id: 'planta', module: 'pdm', status: 'soon', icon: '🗺️', title: 'Planta: ruta predictiva', concepts: ['Tendencias', 'Alarmas ISO 20816', 'Curva P-F', 'Costos'] },
 ];
