@@ -141,6 +141,7 @@ function changed() { dirty = true; }
 // ------------------------------------------------------------------ gráficos
 let sig = null, spec = null;
 function computeSignals() {
+  if (dirty || !overall.length) { recompute(); dirty = false; }   // p. ej. al iniciar la lección antes del primer cuadro
   const { b, d } = state.sel, f1 = state.rpm / 60, t0 = performance.now() / 1000;
   sig = S.synth(state, b, d, t0);
   const mode = $('specMode').value;
