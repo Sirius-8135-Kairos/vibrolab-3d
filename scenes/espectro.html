@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · De la señal al espectro</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 1fr 1.45fr; }
+  table.comps { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.comps th { color: var(--mut); font-weight: 500; text-align: left; padding: 2px; }
+  table.comps td { padding: 2px; }
+  table.comps input[type=number] { width: 100%; background: var(--panel2); color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 3px 4px; font-size: 12px; }
+  table.comps i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .presets .btn { font-size: 11.5px; padding: 5px 4px; }
+  .anl label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 5px 0; }
+  .anl select { width: 130px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Fundamentos · De la señal al espectro</small></div>
+  <div class="hdr-stats">
+    <button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button>
+    <span id="hdrInfo"></span>
+  </div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Señal de entrada</h3>
+      <p class="hint">Suma de hasta 5 senoides (amplitud en mm/s pico) más ruido e impactos.</p>
+      <table class="comps" id="comps"></table>
+      <div class="ctl"><div class="row"><span>Ruido aleatorio (RMS)</span><output id="noiseOut"></output></div>
+        <input type="range" id="noise" min="0" max="1" step="0.01" value="0.02" /></div>
+      <label class="chk"><input type="checkbox" id="impOn" /> Impactos periódicos</label>
+      <div class="ctl" id="impBox"><div class="row"><span>Frecuencia de impactos</span><output id="impOut"></output></div>
+        <input type="range" id="impRate" min="5" max="120" step="0.5" value="20" /></div>
+    </section>
+    <section>
+      <h3>Ejemplos</h3>
+      <div class="presets" id="presets"></div>
+    </section>
+  </aside>
+
+  <main>
+    <div id="viewport">
+      <div class="vpOverlay" style="left:8px;top:8px">
+        <b style="color:#ffd54f">━</b> suma (lo que mide el sensor) · senoides componentes en el eje de frecuencia · barras = espectro
+      </div>
+      <div class="viewBtns">
+        <button class="btn" data-v="time">⟷ Vista tiempo</button>
+        <button class="btn" data-v="freq">⟂ Vista frecuencia</button>
+        <button class="btn" data-v="iso">◇ Vista 3D</button>
+      </div>
+      <div id="vpNote">El tiempo en la escena 3D está ralentizado.</div>
+    </div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span id="waveTitle">Bloque adquirido (dominio del tiempo)</span>
+        <div class="tools"><label class="chk"><input type="checkbox" id="showWin" checked />ventana</label><label class="chk"><input type="checkbox" id="showTrue" checked />señal real</label></div></div>
+        <canvas id="cvWave"></canvas></div>
+      <div class="panel"><div class="ptitle"><span id="specTitle">Espectro</span>
+        <div class="tools"><label class="chk"><input type="checkbox" id="showTrueF" checked />frecuencias reales</label><label class="chk"><input type="checkbox" id="logY" />Log</label></div></div>
+        <canvas id="cvSpec"></canvas></div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <section class="anl">
+      <h3>Analizador</h3>
+      <label>F<sub>max</sub> (rango)
+        <select id="fmax"><option>50</option><option>100</option><option selected>200</option><option>500</option><option>1000</option><option>2000</option></select></label>
+      <label>Líneas de resolución
+        <select id="lines"><option>100</option><option>200</option><option selected>400</option><option>800</option><option>1600</option><option>3200</option><option>6400</option></select></label>
+      <label>Ventana
+        <select id="win"><option value="rect">Rectangular</option><option value="hann" selected>Hanning</option><option value="flattop">Flat-top</option></select></label>
+      <label>Promedios
+        <select id="avg"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option></select></label>
+      <label>Unidades de amplitud
+        <select id="units"><option value="pk" selected>Pico (pk)</option><option value="pp">Pico-pico (pp)</option><option value="rms">RMS</option></select></label>
+      <label class="chk"><input type="checkbox" id="aa" checked /> Filtro anti-aliasing</label>
+    </section>
+    <section>
+      <h3>Parámetros derivados</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Muestreo F<sub>s</sub> = 2.56·F<sub>max</sub></div><div class="tv" id="tFs"></div></div>
+        <div class="tile"><div class="tl">Nyquist F<sub>s</sub>/2</div><div class="tv" id="tNy"></div></div>
+        <div class="tile"><div class="tl">Muestras N = 2.56·líneas</div><div class="tv" id="tN"></div></div>
+        <div class="tile"><div class="tl">Resolución Δf = F<sub>max</sub>/líneas</div><div class="tv" id="tDf"></div></div>
+        <div class="tile"><div class="tl">Tiempo por bloque T = 1/Δf</div><div class="tv" id="tT"></div></div>
+        <div class="tile"><div class="tl">Tiempo total (con promedios)</div><div class="tv" id="tTT"></div></div>
+      </div>
+      <div class="formula">Δf = F<sub>max</sub> / líneas = 1 / T<br>Más resolución ⇒ más tiempo de adquisición</div>
+    </section>
+    <section>
+      <h3>Lectura de picos</h3>
+      <table class="runs" id="peakTable"></table>
+      <p class="note">Compara la amplitud leída por el analizador con la amplitud real de cada componente.</p>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/espectro/main.js"></script>
+</body>
+</html>
