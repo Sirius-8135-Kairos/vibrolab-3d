@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Inicio rápido</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 1.4fr 1fr; }
+  .zoneTag { position: absolute; z-index: 4; font-size: 10.5px; color: #c3b8f0; background: rgba(44, 33, 82, .85); border: 1px dashed #7d64d8; border-radius: 4px; padding: 1px 6px; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header id="hdr">
+  <div class="brand"><a class="back" id="backLink" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Comienza aquí · Inicio rápido de la interfaz</small></div>
+  <div class="hdr-stats">
+    <button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button>
+    <span id="hdrInfo">Cabecera: navegación y estado</span>
+  </div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Controles</h3>
+      <p class="hint">Panel izquierdo: aquí se ajusta la máquina o el experimento.</p>
+      <div class="ctl"><div class="row"><span>Velocidad del motor</span><output id="rpmOut"></output></div>
+        <input type="range" id="rpm" min="300" max="3600" step="10" value="1200" /></div>
+      <div class="ctl"><div class="row"><span>Desbalance</span><output id="ubOut"></output></div>
+        <input type="range" id="ub" min="0" max="100" step="1" value="20" /></div>
+      <label>Color de la carcasa
+        <select id="color"><option value="#2f6690">Azul</option><option value="#3d7a4a">Verde</option><option value="#8f3b2a">Rojo</option></select></label>
+      <div class="btnrow" style="margin-top:8px">
+        <label class="chk"><input type="checkbox" id="labels" checked /> Etiquetas 3D</label>
+      </div>
+      <div class="btnrow"><button class="btn" id="btnReset">⟲ Restablecer vista</button></div>
+    </section>
+    <section>
+      <h3>Atajos de la vista 3D</h3>
+      <div class="formula">🖱 Izquierdo + arrastrar → rotar<br>🖱 Rueda → acercar / alejar<br>🖱 Derecho + arrastrar → desplazar<br>🖱 Clic sobre una pieza → seleccionar</div>
+    </section>
+  </aside>
+
+  <main>
+    <div id="viewport">
+      <div class="vpOverlay" style="right:8px;top:8px" id="vpSel">Nada seleccionado</div>
+      <div id="vpNote">Vista 3D interactiva.</div>
+    </div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Espectro (ejemplo)</span>
+        <div class="tools"><select id="fmax"><option value="100">0–100 Hz</option><option value="200" selected>0–200 Hz</option><option value="400">0–400 Hz</option></select>
+          <label class="chk"><input type="checkbox" id="logY" />Log</label></div></div>
+        <canvas id="cvSpec"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Forma de onda (ejemplo)</span></div><canvas id="cvWave"></canvas></div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <section>
+      <h3>Lecturas</h3>
+      <p class="hint">Panel derecho: resultados y valores medidos.</p>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Velocidad</div><div class="tv" id="tRpm"></div></div>
+        <div class="tile"><div class="tl">Frecuencia 1X</div><div class="tv" id="tF1"></div></div>
+        <div class="tile wide"><div class="tl">Vibración global</div><div class="tv" id="tOv"></div></div>
+      </div>
+    </section>
+    <section>
+      <h3>Selección</h3>
+      <div id="selInfo" class="alert info">Haz clic sobre una pieza en la vista 3D.</div>
+    </section>
+    <section id="infoPanel">
+      <h3>Teoría</h3>
+      <div id="info"><p>En las escenas, este panel explica la teoría del concepto que se está practicando: fórmulas, criterios y normas.</p>
+        <p>Las lecciones guiadas te indicarán cuándo leerlo.</p></div>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/inicio/main.js"></script>
+</body>
+</html>

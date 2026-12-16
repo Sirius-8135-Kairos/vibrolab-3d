@@ -197,4 +197,4 @@ const guide = new Guide(app, LESSONS, {
 });
 $('btnGuide').onclick = () => guide.openMenu();
 markVisited('resonancia');
-if (/guia/.test(location.search)) guide.openMenu();
+guide.autoStart();

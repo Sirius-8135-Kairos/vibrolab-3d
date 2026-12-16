@@ -1,5 +1,6 @@
 // Registro de escenas del laboratorio
 export const MODULES = [
+  { id: 'intro', name: 'Comienza aquí', desc: 'Aprende a usar la interfaz en 3 minutos: vista 3D, paneles, gráficos y lecciones guiadas.' },
   { id: 'fund', name: 'Fundamentos', desc: 'Los conceptos físicos y de procesamiento de señal sobre los que se apoya todo el análisis.' },
   { id: 'corr', name: 'Corrección', desc: 'Del diagnóstico a la solución: procedimientos de campo.' },
   { id: 'diag', name: 'Diagnóstico integrador', desc: 'Aplica todo lo aprendido en una máquina completa con fallas reales.' },
@@ -8,6 +9,12 @@ export const MODULES = [
 ];
 
 export const SCENES = [
+  {
+    id: 'inicio', module: 'intro', order: 0, status: 'ok', icon: '👋', minutes: 3, lessons: 1,
+    title: 'Inicio rápido de la interfaz',
+    concepts: ['Vista 3D', 'Paneles', 'Gráficos', 'Lecciones guiadas'],
+    desc: 'Recorrido por los paneles típicos de cada escena y cómo interactuar con la vista 3D y los controles.',
+  },
   {
     id: 'resonancia', module: 'fund', order: 1, status: 'ok', icon: '🌀', minutes: 25, lessons: 4,
     title: 'Masa-resorte-amortiguador',

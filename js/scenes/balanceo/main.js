@@ -177,4 +177,4 @@ $('btnGuide').onclick = () => guide.openMenu();
 markVisited('balanceo');
 refresh();
 requestAnimationFrame(loop);
-if (/guia/.test(location.search)) guide.openMenu();
+guide.autoStart();

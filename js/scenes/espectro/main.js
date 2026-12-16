@@ -167,4 +167,4 @@ markVisited('espectro');
 
 loadPreset('basic');
 requestAnimationFrame(loop);
-if (/guia/.test(location.search)) guide.openMenu();
+guide.autoStart();

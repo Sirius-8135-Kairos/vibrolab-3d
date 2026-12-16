@@ -71,6 +71,18 @@ export class Guide {
     document.body.appendChild(menu);
   }
 
+  /** Abre directamente la primera lección no completada (o la primera si ya se hicieron todas).
+   *  Se omite con ?libre en la URL. */
+  autoStart() {
+    if (/[?&]libre/.test(location.search)) return;
+    const done = this.done;
+    let i = this.lessons.findIndex((L) => !done[L.id]);
+    if (i < 0) i = 0;
+    const m = location.search.match(/[?&]leccion=(\d+)/);
+    if (m) i = Math.min(this.lessons.length - 1, +m[1]);
+    this.start(i);
+  }
+
   openMenu() {
     const done = this.done;
     const items = this.lessons.map((L, i) => {

@@ -356,5 +356,5 @@ const tutorial = new Guide(app, LESSONS, {
 });
 markVisited('diagnostico');
 $('btnGuide').onclick = () => tutorial.openMenu();
-if (/modo=guiado/.test(location.search)) tutorial.openMenu();
+tutorial.autoStart();
 requestAnimationFrame(loop);
