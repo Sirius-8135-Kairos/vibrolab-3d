@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Turbomáquina y cojinetes de deslizamiento</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>#charts { grid-template-columns: 1fr 1.15fr 0.85fr; } .stack { display: flex; flex-direction: column; flex: 1; min-height: 0; } .stack canvas { flex: 1; min-height: 0; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Componentes · Turbomáquina y cojinetes de deslizamiento</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Operación</h3>
+      <div class="tiles"><div class="tile wide"><div class="tl">Velocidad actual</div><div class="tv" id="tRpm"></div></div></div>
+      <div class="ctl"><div class="row"><span>Velocidad objetivo</span><output id="targetOut"></output></div><input type="range" id="target" min="0" max="9000" step="50" value="0" /></div>
+      <div class="ctl"><div class="row"><span>Aceleración (rampa)</span><output id="rampOut"></output></div><input type="range" id="ramp" min="100" max="1500" step="50" value="500" /></div>
+      <div class="btnrow"><button class="btn primary" id="btnUp">▶ Arranque 0 → 9000</button><button class="btn" id="btnDown">⏬ Parada</button></div>
+      <div class="btnrow"><button class="btn sm" id="btnClear">Borrar registros</button></div>
+    </section>
+    <section>
+      <h3>Rotor y cojinetes</h3>
+      <div class="ctl"><div class="row"><span>Desbalance</span><output id="unbOut"></output></div><input type="range" id="unb" min="0.2" max="3" step="0.05" value="1" /></div>
+      <div class="ctl"><div class="row"><span>Amortiguamiento ζ</span><output id="zetaOut"></output></div><input type="range" id="zeta" min="0.03" max="0.3" step="0.005" value="0.08" /></div>
+      <div class="ctl"><div class="row"><span>Umbral de inestabilidad</span><output id="thrOut"></output></div><input type="range" id="thr" min="1.4" max="3.2" step="0.05" value="3.2" />
+        <small>Menor umbral = cojinete con carga ligera, aceite más caliente o holgura excesiva</small></div>
+      <div class="formula">1ª velocidad crítica N<sub>c</sub> = <b>3000 RPM</b><br>Holgura radial = <b>125 µm</b></div>
+    </section>
+    <section>
+      <h3>Vista</h3>
+      <div class="ctl"><div class="row"><span>Cámara lenta</span><output id="vizOut"></output></div><input type="range" id="viz" min="0.05" max="1" step="0.05" value="0.3" /></div>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div>
+      <div id="vpNote">Sondas de proximidad X–Y a 45° en cada cojinete. Desplazamientos del eje muy amplificados.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Arranque / parada</span>
+        <div class="tools"><select id="bodeMode"><option value="bode">Bode (1X)</option><option value="nyq">Polar / Nyquist (1X)</option></select></div></div>
+        <div class="stack" id="bodeStack"><canvas id="cvBodeA"></canvas><canvas id="cvBodeP"></canvas></div><canvas id="cvNyq" class="hidden" style="flex:1"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Cascada (espectros vs velocidad)</span><span class="note">pico-pico µm</span></div><canvas id="cvCas"></canvas></div>
+      <div class="panel"><div class="ptitle"><span id="orbTitle">Órbita</span>
+        <div class="tools"><select id="orbMode"><option value="orbit">Órbita (directa)</option><option value="center">Línea central del eje</option></select></div></div>
+        <canvas id="cvOrb"></canvas></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Lecturas (sonda X)</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">1X amplitud</div><div class="tv" id="tA"></div></div>
+        <div class="tile"><div class="tl">1X fase</div><div class="tv" id="tP"></div></div>
+        <div class="tile"><div class="tl">Subsíncrona</div><div class="tv" id="tW"></div></div>
+        <div class="tile"><div class="tl">Excentricidad ε</div><div class="tv" id="tE"></div></div>
+      </div>
+      <div id="state" class="alert info" style="margin-top:8px"></div>
+    </section>
+    <section id="infoPanel">
+      <h3>Teoría</h3>
+      <div id="info">
+        <p>En turbomáquinas (compresores, turbinas, bombas de alta velocidad) el eje gira sobre una <b>película de aceite</b>. Se mide el movimiento <b>relativo del eje</b> con <b>sondas de proximidad</b> (corrientes de Foucault), en µm pico-pico.</p>
+        <ul>
+          <li><b>Bode</b>: amplitud y fase de 1X vs velocidad. La crítica es un pico de amplitud con fase cambiando ~180° (90° en el pico).</li>
+          <li><b>Polar (Nyquist)</b>: el vector 1X traza un lazo; la crítica es la parte más alejada del lazo.</li>
+          <li><b>Cascada</b>: espectros apilados vs velocidad. Las componentes síncronas forman rectas que salen del origen; las de frecuencia fija, líneas verticales.</li>
+          <li><b>Línea central</b>: posición media del eje en la holgura; sube al aumentar la velocidad (cuña de aceite).</li>
+        </ul>
+        <p><b>Oil whirl</b>: inestabilidad de la película a ~0.42–0.48X. Si 0.45X alcanza la crítica, la frecuencia se <b>bloquea</b> en ella: <b>oil whip</b>, muy peligroso.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/turbo/main.js"></script>
+</body>
+</html>

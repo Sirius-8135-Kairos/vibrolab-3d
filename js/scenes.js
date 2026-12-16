@@ -44,7 +44,11 @@ export const SCENES = [
     title: 'Rodamiento ampliado', concepts: ['Cinemática', 'BPFO/BPFI/BSF/FTF', 'Envolvente', 'Etapas de falla'],
     desc: 'Un rodamiento ×20 con geometría editable: de dónde salen las frecuencias de defecto y cómo detectarlas con la envolvente.',
   },
-  { id: 'turbo', module: 'comp', status: 'soon', icon: '🌪️', title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'] },
+  {
+    id: 'turbo', module: 'comp', order: 6, status: 'ok', icon: '🌪️', minutes: 30, lessons: 3,
+    title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'],
+    desc: 'Arranque de un compresor: velocidad crítica, línea central del eje e inestabilidades de la película de aceite.',
+  },
   { id: 'engranajes', module: 'comp', status: 'soon', icon: '🔩', title: 'Engranajes y correas', concepts: ['Frecuencia de engrane', 'Bandas laterales', 'Frecuencia de correa'] },
   { id: 'alineacion', module: 'corr', status: 'soon', icon: '📏', title: 'Alineación de ejes', concepts: ['Comparadores', 'Láser', 'Calzas', 'Pata coja'] },
   { id: 'impacto', module: 'corr', status: 'soon', icon: '🔨', title: 'Prueba de impacto', concepts: ['Martillo instrumentado', 'FRF', 'Modos'] },
