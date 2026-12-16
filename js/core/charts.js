@@ -323,6 +323,12 @@ export function drawPolar(cv, o) {
     ctx.fillText(d + '°', xl, yl + 4);
   }
   ctx.textAlign = 'left'; ctx.fillText(`${fmt(o.max)} ${o.unit || ''}`, cx + 4, cy - R + 12);
+  for (const rg of o.rings || []) {
+    const rr = (rg.r / o.max) * R;
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = rg.color; ctx.fillStyle = rg.color + '22';
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (rg.label) { ctx.fillStyle = rg.color; ctx.fillText(rg.label, cx + rr * 0.72 + 3, cy + rr * 0.72 + 10); }
+  }
   for (const v of o.vectors) {
     const [x0, y0] = v.from ? P(v.from.amp, v.from.deg) : [cx, cy];
     const fromXY = v.from ? [x0, y0] : [cx, cy];
