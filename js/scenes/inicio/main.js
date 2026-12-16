@@ -111,7 +111,7 @@ const LESSONS = [{
   steps: [
     S.info(`Esta <b>tarjeta de lección</b> te acompañará en cada escena:<ul>
       <li>Arrástrala desde su barra de título si tapa algo.</li><li><b>–</b> la minimiza, <b>☰</b> abre el menú de lecciones, <b>✕</b> la cierra (modo libre).</li>
-      <li>Cuando el botón dice <b>"Realiza la acción…"</b>, el paso avanza solo al hacer lo que se pide.</li><li><b>💡 Pista</b> aparece cuando hay ayuda disponible.</li></ul>
+      <li>Cuando el botón dice <b>"Realiza la acción…"</b>, haz lo que pide el paso: aparecerá <b>✔ ¡Bien hecho!</b> y se activará <b>Siguiente ▶</b>. Tú decides cuándo avanzar.</li><li><b>💡 Pista</b> aparece cuando hay ayuda disponible.</li></ul>
       Lo que debes mirar o tocar se marca con un <b>borde amarillo pulsante</b>.`, '#guide .gh'),
     S.info('La <b>cabecera</b>: a la izquierda, <b>← Laboratorio</b> vuelve al menú de escenas. A la derecha, <b>📘 Lecciones guiadas</b> reabre las lecciones si las cerraste, y un resumen del estado de la escena.', '#hdr'),
     S.when(() => Math.abs(camAz() - az0()) > 0.35, '🖱 <b>Rotar la vista:</b> mantén pulsado el <b>botón izquierdo</b> sobre la escena 3D y arrastra hacia un lado.', '#viewport'),
@@ -121,7 +121,7 @@ const LESSONS = [{
     S.when(() => st.resets > 0, '¿Te perdiste? Pulsa <b>⟲ Restablecer vista</b> en el panel izquierdo. (En las escenas, a veces hay botones de vistas predefinidas).', '#btnReset'),
     S.when(() => st.picked === 'Cojinete', '🖱 <b>Seleccionar:</b> haz <b>clic</b> sobre el <b>cojinete</b> (la pieza con la etiqueta "Cojinete"). El cursor cambia a una mano sobre las piezas seleccionables.', '#viewport'),
     S.info('Mira el panel <b>Selección</b> a la derecha: muestra la información de la pieza. En las escenas, al seleccionar un cojinete o un agujero aparecen sus datos y acciones.', '#selInfo'),
-    S.when(() => st.rpm >= 2400, '🎚 <b>Panel izquierdo:</b> aquí están los controles del experimento. Sube la <b>Velocidad del motor</b> a 2400 RPM o más y observa el rotor.', '#rpm'),
+    S.when(() => st.rpm >= 2400, '🎚 <b>Panel izquierdo:</b> aquí están los controles del experimento. Sube la <b>Velocidad del motor</b> a 2400 RPM o más: arrastra el control o usa sus botones <b>+</b> y <b>−</b>.', '#rpm'),
     S.when(() => st.ub >= 0.6, (a) => `Ahora sube el <b>Desbalance</b> a 60 % o más. Observa la masa roja en el rotor y cómo vibra el cojinete (el movimiento está <b>amplificado</b> para que se vea).`, '#ub'),
     S.when(() => !$('labels').checked, 'Las casillas activan o desactivan opciones. Desmarca <b>Etiquetas 3D</b>.', '#labels'),
     S.when(() => st.hovered, '📊 <b>Gráficos:</b> pasa el ratón sobre el <b>espectro</b>. Un cursor muestra la frecuencia (Hz, CPM y órdenes "X") y la amplitud del pico más cercano.', '#cvSpec'),

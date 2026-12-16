@@ -456,7 +456,7 @@ import { FAULTS } from './faults.js';
 const fname = (k) => FAULTS.find((f) => f.key === k).name;
 for (const L of LESSONS) {
   L.intro = `<div class="gsym">🏭 <b>${L.fault ? 'Síntoma reportado' : 'Objetivo'}</b><br>${L.symptom}</div>` +
-    (L.fault ? '<p>Tu misión: usar las herramientas de análisis para descubrir <b>qué falla tiene la máquina</b>. Sigue los pasos; muchos avanzan solos cuando haces la acción indicada.</p>' : '');
+    (L.fault ? '<p>Tu misión: usar las herramientas de análisis para descubrir <b>qué falla tiene la máquina</b>. Sigue los pasos; cuando realices la acción pedida verás ✔ ¡Bien hecho! y podrás pulsar Siguiente.</p>' : '');
   if (L.fault) {
     const s = L.summary;
     L.conclusion = {

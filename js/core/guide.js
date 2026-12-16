@@ -8,6 +8,7 @@
 //    startLesson(L), conclude(L), exitGuide(), resolveTarget(t) -> [el], menuSub(L, done) -> html
 // =====================================================================
 import { markLesson, lessonsDone, resetLessons } from './progress.js';
+import './sliders.js';   // botones − / + en todos los sliders de la escena
 
 const val = (id) => document.getElementById(id)?.value;
 const chk = (id) => document.getElementById(id)?.checked;
@@ -92,7 +93,7 @@ export class Guide {
         <div><div class="gct">${L.title}</div><div class="gcs">${sub}</div></div></div>`;
     }).join('');
     this.menu.innerHTML = `<div class="gm-box"><div class="gm-h"><b>📘 ${this.opts.title || 'Lecciones guiadas'}</b><button class="btn sm gm-x">✕</button></div>
-      <p class="hint">${this.opts.intro || 'Sigue los pasos e interactúa con la escena. Muchos pasos avanzan solos cuando haces la acción indicada.'}</p>
+      <p class="hint">${this.opts.intro || 'Sigue los pasos e interactúa con la escena. Cuando un paso pide una acción, al realizarla verás ✔ ¡Bien hecho! y podrás pulsar Siguiente.'}</p>
       <div class="gm-list">${items}</div>
       <div class="gm-f"><span class="hint">${Object.keys(done).length} / ${this.lessons.length} completadas</span><button class="btn sm gm-reset">Reiniciar progreso</button></div></div>`;
     this.menu.classList.remove('hidden');
@@ -207,7 +208,7 @@ export class Guide {
 
   highlight() {
     document.querySelectorAll('.tut-hl').forEach((e) => e.classList.remove('tut-hl'));
-    if (this.passed && this.steps[this.idx]?.check) return;
+    if (this.passed && this.steps[this.idx]?.check) { this.card.querySelector('.gnext').classList.add('tut-hl'); return; }   // acción hecha: resaltar Siguiente
     for (const el of this.targets()) if (el) el.classList.add('tut-hl');
   }
 
@@ -218,10 +219,8 @@ export class Guide {
     if (st.check && !this.passed && st.check(this.app)) {
       this.passed = true;
       const fb = this.card.querySelector('.gfeed');
-      fb.className = 'gfeed ok'; fb.innerHTML = '✔ ¡Bien hecho!';
-      this.updateNext();
-      const at = this.idx;
-      setTimeout(() => { if (this.idx === at && this.lesson) this.go(this.idx + 1); }, 1100);
+      fb.className = 'gfeed ok'; fb.innerHTML = '✔ ¡Bien hecho! Pulsa <b>Siguiente</b> para continuar.';
+      this.updateNext();   // no se avanza automáticamente: el estudiante decide cuándo seguir
     }
     this.highlight();
   }
