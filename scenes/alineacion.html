@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Alineación de ejes</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 0.85fr 1.4fr; }
+  .readout { padding: 8px 10px; overflow-y: auto; }
+  .readout table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .readout th { color: var(--mut); font-weight: 500; text-align: left; font-size: 11.5px; padding: 3px; }
+  .readout td { padding: 5px 3px; font-size: 15px; font-weight: 700; border-bottom: 1px solid #1c2733; }
+  .readout td small { font-size: 10.5px; color: var(--mut); font-weight: 400; }
+  .corr input { width: 72px; background: var(--panel2); color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 4px; }
+  .corr .row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; }
+  .feet td { font-size: 12px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Corrección · Alineación de ejes</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Máquina</h3>
+      <label>Velocidad de operación <select id="rpm"><option value="1800" selected>1800 RPM</option><option value="3600">3600 RPM</option></select></label>
+      <div class="formula">Acople → pata delantera F = <b>200 mm</b><br>Pata delantera → trasera = <b>400 mm</b><br>Se mueve el <b>motor</b>; la bomba queda fija.</div>
+      <div class="btnrow"><button class="btn" id="btnNew">🎲 Nueva máquina</button></div>
+    </section>
+    <section>
+      <h3>1 · Pata coja (galgas)</h3>
+      <p class="hint">Haz clic en una <b>pata del motor</b> en la escena (o en su etiqueta DO/DP/TO/TP, o en la fila de la tabla): se afloja su perno y se mide la holgura con galgas.</p>
+      <table class="runs feet" id="feetTable"></table>
+      <div id="softBox" class="corr"></div>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div>
+      <div class="viewBtns"><button class="btn" data-v="iso">◇ 3D</button><button class="btn" data-v="side">⟷ Lateral (vertical)</button><button class="btn" data-v="top">⊤ Superior (horizontal)</button></div>
+      <div id="vpNote">Desalineación exagerada ×40 para que sea visible.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Sistema láser</span><button class="btn primary sm" id="btnMeasure">📡 Medir (9 – 12 – 3)</button></div>
+        <div class="readout" id="readout"><p class="note">Pulsa <b>Medir</b> para obtener offset y angularidad en el acople.</p></div></div>
+      <div class="panel"><div class="ptitle"><span>Posición del eje del motor respecto a la bomba</span><span class="note">mm en las patas (triángulos semejantes)</span></div>
+        <div style="display:flex;flex:1;min-height:0"><canvas id="cvV" style="flex:1;min-width:0"></canvas><canvas id="cvH" style="flex:1;min-width:0"></canvas></div></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section class="corr">
+      <h3>2 · Corrección vertical (calzas)</h3>
+      <div class="row"><span>Pata delantera (mm)</span><input type="text" inputmode="decimal" id="vF" value="0" /></div>
+      <div class="row"><span>Pata trasera (mm)</span><input type="text" inputmode="decimal" id="vR" value="0" /></div>
+      <p class="note">+ agrega calzas (sube) · − retira calzas (baja)</p>
+      <button class="btn primary" id="btnV">Aplicar calzas</button>
+    </section>
+    <section class="corr">
+      <h3>3 · Corrección horizontal</h3>
+      <div class="row"><span>Pata delantera (mm)</span><input type="text" inputmode="decimal" id="hF" value="0" /></div>
+      <div class="row"><span>Pata trasera (mm)</span><input type="text" inputmode="decimal" id="hR" value="0" /></div>
+      <p class="note">+ mueve hacia el lado del operador · − hacia el lado opuesto</p>
+      <button class="btn primary" id="btnH">Mover motor</button>
+    </section>
+    <section>
+      <h3>Cálculo <label class="chk" style="text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="showCalc" checked /> mostrar</label></h3>
+      <div id="calc" class="note"></div>
+      <div class="formula">Corrección en una pata a distancia d del acople:<br><b>Δ = −(offset + angularidad · d / 100)</b></div>
+    </section>
+    <section><h3>Tolerancias</h3><div id="tolBox" class="note"></div></section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/alineacion/main.js"></script>
+</body>
+</html>

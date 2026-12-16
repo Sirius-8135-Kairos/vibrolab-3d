@@ -147,9 +147,10 @@ export class Guide {
     box.querySelectorAll('.gopt').forEach((b) => (b.onclick = () => {
       if (this.answered) return;
       const i = +b.dataset.i, fb = this.card.querySelector('.gfeed');
-      if (i === q.correct) {
+      const correct = typeof q.correct === 'function' ? q.correct(this.app) : q.correct;   // la respuesta puede depender del escenario
+      if (i === correct) {
         b.classList.add('ok'); this.answered = true; this.passed = true;
-        fb.className = 'gfeed ok'; fb.innerHTML = '✔ ' + q.explain;
+        fb.className = 'gfeed ok'; fb.innerHTML = '✔ ' + (typeof q.explain === 'function' ? q.explain(this.app) : q.explain);
         box.querySelectorAll('.gopt').forEach((x) => (x.disabled = true));
       } else {
         b.classList.add('bad'); b.disabled = true;
