@@ -61,12 +61,12 @@ function draw() {
   if (st.lastHit) {
     const { F, X, fs } = st.lastHit, ts = Array.from(F, (_, i) => (i / fs) * 1000);
     drawLines($('cvF'), { series: [{ x: ts.slice(0, 120), y: Array.from(F.subarray(0, 120)), color: '#ffb74d', label: 'fuerza [N]', width: 1.6 }], xRange: [0, ts[119]], yRange: [-50, 800], yLabel: 'N', top: 8, legend: true });
-    drawLines($('cvX'), { series: [{ x: ts, y: Array.from(X), color: '#4fc3f7', label: 'aceleración [m/s²]', width: 1 }], xRange: [0, ts[ts.length - 1]], symmetric: true, xLabel: 'Tiempo (ms)', yLabel: 'm/s²', top: 8 });
+    drawLines($('cvX'), { series: [{ x: ts, y: Array.from(X), color: '#05c3dd', label: 'aceleración [m/s²]', width: 1 }], xRange: [0, ts[ts.length - 1]], symmetric: true, xLabel: 'Tiempo (ms)', yLabel: 'm/s²', top: 8 });
   } else { drawLines($('cvF'), { series: [], xRange: [0, 60], yRange: [0, 1], yLabel: 'N', top: 8 }); drawLines($('cvX'), { series: [], xRange: [0, 600], yRange: [-1, 1], xLabel: 'Tiempo (ms) — pulsa Golpear', yLabel: 'm/s²', top: 8 }); }
   const log = $('logY').checked;
   if (res) {
     const pk = peaks();
-    drawLines($('cvFrf'), { series: [{ x: f, y: Array.from(res.mag, (v) => Math.max(v, 1e-4)), color: '#4fc3f7', label: '|H| acelerancia', width: 1.6 }], xRange: [0, M.FMAX],
+    drawLines($('cvFrf'), { series: [{ x: f, y: Array.from(res.mag, (v) => Math.max(v, 1e-4)), color: '#05c3dd', label: '|H| acelerancia', width: 1.6 }], xRange: [0, M.FMAX],
       yRange: log ? [1e-3, 3] : undefined, logY: log, zeroBase: !log, xLabel: 'Frecuencia (Hz)', yLabel: '(m/s²)/N', markers: mk,
       points: pk.map((p) => ({ x: p.f, y: p.a, color: '#ffd54f', label: `${p.f.toFixed(1)} Hz` })), yFmt: (v) => (v < 0.01 ? v.toExponential(0) : v.toFixed(2)) });
     drawLines($('cvPh'), { series: [{ x: f, y: Array.from(res.ph), color: '#ce93d8', label: 'fase [°]', width: 1.2 }], xRange: [0, M.FMAX], yRange: [-180, 180], yTicks: [-180, -90, 0, 90, 180], yLabel: '°', markers: mk, top: 8 });

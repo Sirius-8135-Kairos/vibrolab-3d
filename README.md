@@ -1,4 +1,8 @@
+<p align="center"><img src="assets/brand/logo-color.png" alt="Sirius 8135" width="360" /></p>
+
 # VibroLab 3D · Laboratorio virtual de vibraciones mecánicas
+
+> Un producto de **Sirius 8135** · *La señal que anticipa el cambio* · [www.sirius8135.com](https://www.sirius8135.com)
 
 Simulador web educativo (three.js) para cursos de análisis de vibraciones y mantenimiento predictivo.
 Cada escena enseña un concepto con una máquina 3D, gráficos en vivo y **lecciones guiadas que se abren automáticamente**.
@@ -37,3 +41,8 @@ El progreso se guarda en el `localStorage` del navegador.
 - `js/scenes/<escena>/`: modelo físico/señal, escena 3D, lecciones y controlador de cada escena.
 
 Los modelos son didácticos: reproducen el comportamiento cualitativo de cada fenómeno, no datos de una máquina real.
+
+
+## Marca
+
+Identidad según el manual de Sirius 8135 (`brand/`): cian `#05c3dd`, azul marino `#121f32` / `#0d1827`, tipografías Barlow y Barlow Semi Condensed. Los assets usados por el portal están en `assets/brand/` (logos y favicon provisional; la marca aún no define isotipo propio).

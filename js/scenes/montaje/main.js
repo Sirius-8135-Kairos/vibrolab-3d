@@ -72,7 +72,7 @@ function draw() {
     const am = Math.hypot(a.re, a.im), bm = Math.hypot(b.re, b.im);
     fx.push(f); hm.push(am); hp.push(bm); ht.push(am * bm);
   }
-  const series = p.hidden ? [] : [{ x: fx, y: ht, color: '#4fc3f7', label: 'total (sensor)', width: 2.2 }];
+  const series = p.hidden ? [] : [{ x: fx, y: ht, color: '#05c3dd', label: 'total (sensor)', width: 2.2 }];
   if (!p.hidden) series.push({ x: fx, y: hm, color: '#ce93d8', label: 'montaje', dash: [5, 4], width: 1.4 });
   if (P.path && !p.hidden) series.push({ x: fx, y: hp, color: '#ffb74d', label: 'camino de transmisión', dash: [3, 3], width: 1.4 });
   drawLines($('cvMount'), { series, xRange: [10, 25000], logX: true, logY: true, yRange: [0.02, 30], hlines: [{ y: 1, color: '#81e6a5', label: 'fiel (×1)' }],
@@ -81,7 +81,7 @@ function draw() {
   // espectro
   const sm = decim(acq.measSpec, fmax), st = decim(acq.truthSpec, fmax), ss = [];
   if ($('showTrue').checked) ss.push({ x: st.xs, y: st.ys, color: '#5d6f80', label: 'real (1H, perno ideal)', width: 1 });
-  ss.push({ x: sm.xs, y: sm.ys, color: '#4fc3f7', label: 'medido', width: 1.3 });
+  ss.push({ x: sm.xs, y: sm.ys, color: '#05c3dd', label: 'medido', width: 1.3 });
   const mk = [{ x: 4500, label: '≈4.5 kHz', color: '#81e6a5' }, { x: 9000, label: '≈9 kHz', color: '#81e6a5' }];
   if (fmax <= 1000) mk.splice(0, 2, { x: M.F1, label: '1X', color: '#90a4ae' }, { x: M.BPFO, label: 'BPFO', color: '#ff8a65' });
   if (!p.hidden && fr < fmax) mk.push({ x: fr, label: 'fr montaje', color: '#ffd54f' });

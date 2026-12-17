@@ -77,7 +77,7 @@ function showInfo(f) {
     <span class="k">Fase / órbita</span><p>${f.fase}</p>
     <span class="k">Dirección dominante</span><p>${f.dir}</p>
     <span class="k">Acción correctiva</span><p>${f.accion}</p>${extra}
-    <p><a href="#" id="backGen" style="color:#4fc3f7">← Guía general</a></p>`;
+    <p><a href="#" id="backGen" style="color:#05c3dd">← Guía general</a></p>`;
   $('backGen').onclick = (e) => { e.preventDefault(); ui.lastFault = null; $('info').innerHTML = GENERAL_INFO; };
 }
 

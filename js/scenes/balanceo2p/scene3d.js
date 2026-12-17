@@ -38,7 +38,7 @@ export class Balance2PScene {
       addMesh(new THREE.BoxGeometry(0.02, 0.1, 0.05), std('#ffffff', 0, 0.3, { emissive: '#bbbbbb' }), d, [-0.06, DISK_R - 0.06, 0], false);
       for (let i = 0; i < ROTOR.holes; i++) {
         const deg = i * (360 / ROTOR.holes), y = Math.cos(deg * DEG) * HOLE_R, z = Math.sin(deg * DEG) * HOLE_R;
-        const h = addMesh(cylX(0.04, 0.04, 0.12, 16), std('#0b0f14', 0.3, 0.8), d, [-0.005, y, z], false);
+        const h = addMesh(cylX(0.04, 0.04, 0.12, 16), std('#0d1827', 0.3, 0.8), d, [-0.005, y, z], false);
         h.userData = { plane: pl, deg }; this.holes.push(h);
         const l = label(`${deg}°`, 'flabel', 'rgba(20,30,40,.85)'); l.position.set(-0.09, y * 1.3, z * 1.3); d.add(l); this.holeLabels.push(l);
       }
@@ -60,7 +60,7 @@ export class Balance2PScene {
       const l = label(`${w.g.toFixed(1)} g`, 'flabel', 'rgba(90,67,0,.9)'); l.position.set(-0.05, 0.12, 0); g.add(l);
       this.disks[w.plane].add(g); this.weights[w.plane].set(w.deg, g);
     }
-    this.holes.forEach((h) => h.material.emissive.set(sel && h.userData.plane === sel.plane && h.userData.deg === sel.deg ? '#4fc3f7' : '#000'));
+    this.holes.forEach((h) => h.material.emissive.set(sel && h.userData.plane === sel.plane && h.userData.deg === sel.deg ? '#05c3dd' : '#000'));
   }
 
   /** u: { angle, running, shake:[a,b] (escena), phase:[a,b] (°) } */

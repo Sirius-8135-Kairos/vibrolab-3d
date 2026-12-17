@@ -40,7 +40,7 @@ function draw(t) {
   const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-  const comps = [[1, 1, '#4fc3f7'], [2, 0.45, '#ce93d8'], [6, 0.18, '#81e6a5']];
+  const comps = [[1, 1, '#05c3dd'], [2, 0.45, '#9fb0c0'], [6, 0.18, '#5e8e86']];
   const T = t / 1000;
   comps.forEach(([k, a, c], j) => {
     ctx.beginPath();
@@ -56,7 +56,7 @@ function draw(t) {
     const yy = h * 0.55 + y * h * 0.12;
     x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy);
   }
-  ctx.strokeStyle = '#ffd54f'; ctx.globalAlpha = 0.6; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#e9eef2'; ctx.globalAlpha = 0.6; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);

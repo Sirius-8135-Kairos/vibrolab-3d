@@ -25,14 +25,14 @@ $('orbMode').onchange = (e) => ($('orbTitle').textContent = e.target.value === '
 function drawBode() {
   const xs = rec.map((r) => r.rpm);
   const mk = [{ x: M.NC, label: 'Nc', color: '#ffd54f' }];
-  drawLines($('cvBodeA'), { series: [{ x: xs, y: rec.map((r) => r.amp), color: '#4fc3f7', label: '1X µm pp', width: 2 }], xRange: [0, M.RPM_MAX], yRange: [0, Math.max(40, ...rec.map((r) => r.amp)) * 1.1], yLabel: 'µm pp', markers: mk, top: 8, xFmt: (v) => v.toFixed(0),
+  drawLines($('cvBodeA'), { series: [{ x: xs, y: rec.map((r) => r.amp), color: '#05c3dd', label: '1X µm pp', width: 2 }], xRange: [0, M.RPM_MAX], yRange: [0, Math.max(40, ...rec.map((r) => r.amp)) * 1.1], yLabel: 'µm pp', markers: mk, top: 8, xFmt: (v) => v.toFixed(0),
     points: rpm > 50 ? [{ x: rpm, y: M.resp1X(p, rpm).amp, color: '#fff' }] : [] });
   drawLines($('cvBodeP'), { series: [{ x: xs, y: rec.map((r) => r.phase), color: '#ce93d8', label: 'fase °', width: 2 }], xRange: [0, M.RPM_MAX], yRange: [0, 240], yTicks: [0, 60, 120, 180, 240], xLabel: 'RPM', yLabel: 'fase [°]', markers: [{ x: M.NC, label: '', color: '#ffd54f' }], top: 6, xFmt: (v) => v.toFixed(0) });
   // polar: puntas del vector 1X (0° arriba, retraso en sentido horario)
   const px = rec.map((r) => r.amp * Math.sin((r.phase * Math.PI) / 180)), py = rec.map((r) => r.amp * Math.cos((r.phase * Math.PI) / 180));
   const m = Math.max(30, ...rec.map((r) => r.amp)) * 1.15;
   const ci = rec.reduce((b, r, i) => (r.amp > (rec[b]?.amp || 0) ? i : b), 0);
-  drawLines($('cvNyq'), { series: [{ x: px, y: py, color: '#4fc3f7', label: 'vector 1X (retraso horario)', width: 2 }], xRange: [-m, m], yRange: [-m, m], xLabel: 'µm pp', yLabel: 'µm pp',
+  drawLines($('cvNyq'), { series: [{ x: px, y: py, color: '#05c3dd', label: 'vector 1X (retraso horario)', width: 2 }], xRange: [-m, m], yRange: [-m, m], xLabel: 'µm pp', yLabel: 'µm pp',
     points: rec.length ? [{ x: px[ci], y: py[ci], color: '#ffd54f', label: `máx ${rec[ci].rpm.toFixed(0)} RPM` }] : [] });
 }
 
@@ -63,7 +63,7 @@ function drawCascade() {
     }
     ctx.lineTo(X(FMAX) + x0, y0); ctx.closePath();
     ctx.fillStyle = '#0f151c'; ctx.fill();
-    ctx.strokeStyle = s.lines.length > 2 ? (s.lines[2].f >= M.NC / 60 * 0.99 ? '#ff7043' : '#ffb74d') : '#4fc3f7'; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.strokeStyle = s.lines.length > 2 ? (s.lines[2].f >= M.NC / 60 * 0.99 ? '#ff7043' : '#ffb74d') : '#05c3dd'; ctx.lineWidth = 1.1; ctx.stroke();
   }
   ctx.fillStyle = '#8fa3b5'; ctx.textAlign = 'center';
   for (let f = 0; f <= FMAX; f += 50) ctx.fillText(f, X(f), T + ph + 13);
@@ -85,7 +85,7 @@ function drawRight(t) {
     ctx.fillStyle = '#0f151c'; ctx.fillRect(cx - S / 2, cy - S / 2, S, S);
     ctx.strokeStyle = '#ef5350'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(cx, cy, M.CLR * k, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle = '#1f2a36'; ctx.beginPath(); ctx.moveTo(cx - S / 2, cy); ctx.lineTo(cx + S / 2, cy); ctx.moveTo(cx, cy - S / 2); ctx.lineTo(cx, cy + S / 2); ctx.stroke();
-    ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = '#05c3dd'; ctx.lineWidth = 2; ctx.beginPath();
     cline.forEach((c, i) => { const x = cx + c.x * k, y = cy - c.y * k; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.lineWidth = 1;
     const c = M.centerline(rpm);
     ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(cx + c.x * k, cy - c.y * k, 5, 0, Math.PI * 2); ctx.fill();

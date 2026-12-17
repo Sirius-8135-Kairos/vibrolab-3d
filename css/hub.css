@@ -1,7 +1,7 @@
 body.hub { overflow: hidden; }
 #hubScroll { height: calc(100% - 46px); overflow-y: auto; }
 .hero { position: relative; padding: 34px 40px 26px; border-bottom: 1px solid var(--line);
-  background: radial-gradient(circle at 20% 0%, #17304a 0%, transparent 60%), radial-gradient(circle at 90% 100%, #2a1f4a 0%, transparent 55%); }
+  background: radial-gradient(120% 90% at 80% 0%, #1b2c42, #121f32 55%); }
 #heroWave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .heroTxt { position: relative; max-width: 1100px; }
 .hero h1 { margin: 0 0 8px; font-size: 28px; font-weight: 650; }
@@ -10,7 +10,7 @@ body.hub { overflow: hidden; }
 #path .plabel { color: var(--mut); margin-right: 4px; }
 #path .arrow { color: var(--mut); }
 .pstep { text-decoration: none; color: var(--txt); background: rgba(20, 30, 42, .85); border: 1px solid #2e4a63; border-radius: 20px; padding: 5px 12px; }
-.pstep b { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #2c4a68; font-size: 11px; margin-right: 4px; }
+.pstep b { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #0792a6; font-size: 11px; margin-right: 4px; }
 .pstep:hover { border-color: var(--acc); }
 .pstep.seen { border-color: #5a6f2c; }
 .pstep.done { border-color: #2f8f55; }
@@ -31,8 +31,41 @@ a.card:hover { transform: translateY(-2px); border-color: var(--acc); box-shadow
 .chip { background: #1b2633; border: 1px solid #2a3a4c; border-radius: 10px; padding: 1px 8px; font-size: 11px; color: #b9c8d6; }
 .cfoot { display: flex; align-items: center; gap: 10px; color: var(--mut); font-size: 11.5px; }
 .prog { flex: 1; height: 5px; background: #233040; border-radius: 3px; overflow: hidden; max-width: 120px; }
-.prog i { display: block; height: 100%; background: linear-gradient(90deg, #9b7bff, #4fc3f7); }
+.prog i { display: block; height: 100%; background: linear-gradient(90deg, #0792a6, #05c3dd); }
 .badge { background: #2a2f38; border-radius: 10px; padding: 1px 8px; }
 .go { position: absolute; right: 14px; top: 14px; color: var(--acc); font-size: 12px; opacity: 0; transition: opacity .15s; }
 a.card:hover .go { opacity: 1; }
 footer { color: var(--mut); font-size: 11.5px; padding: 20px 40px 30px; }
+
+/* ===== Marca Sirius 8135 ===== */
+.hdr-cta { font-family: var(--font-head); font-weight: 600; font-size: 13px; text-decoration: none; color: var(--navy); background: var(--acc); padding: 6px 14px; border-radius: 8px;
+  box-shadow: 0 10px 30px -12px rgba(5,195,221,.8); transition: background .3s cubic-bezier(.22,1,.36,1); }
+.hdr-cta:hover { background: var(--cyan-hover); }
+.eyebrow { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-size: 11.5px; text-transform: uppercase; letter-spacing: .2em; color: var(--acc); margin-bottom: 12px; }
+.eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--acc); }
+.hero h1 { font-size: 40px; font-weight: 600; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.hero p { color: var(--mut); font-size: 16px; line-height: 1.6; }
+.hero { border-bottom: 1px solid rgba(5,195,221,.25); }
+.module h2 { font-size: 13px; letter-spacing: .2em; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.module h2::before { content: ""; width: 24px; height: 1px; background: var(--acc); }
+.card { background: rgba(255,255,255,.018); border-color: rgba(255,255,255,.09); border-radius: 16px; transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s, background .3s, box-shadow .3s; }
+a.card:hover { border-color: rgba(5,195,221,.45); background: rgba(5,195,221,.05); }
+.cicon { background: rgba(5,195,221,.08); border: 1px solid rgba(5,195,221,.2); }
+.chip { background: rgba(5,195,221,.07); border-color: rgba(5,195,221,.2); color: #b9c8d6; }
+.pstep { background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.12); }
+.pstep:hover { border-color: rgba(5,195,221,.6); }
+.pstep.seen { border-color: #5e8e86; }
+.pstep.done { border-color: var(--acc); }
+.pstep.done b { background: var(--acc); color: var(--navy); }
+.prog i { background: linear-gradient(90deg, #0792a6, #05c3dd); }
+footer { background: var(--navy-deep); border-top: 1px solid rgba(5,195,221,.25); margin-top: 28px; padding: 36px 40px 34px; color: #5e7180; font-size: 12px; }
+.ftop { display: flex; justify-content: space-between; align-items: center; gap: 30px; flex-wrap: wrap; max-width: 1400px; }
+.fbrand img { height: 38px; width: auto; display: block; }
+.ftag { margin-top: 10px; font-family: var(--font-head); font-size: 11px; text-transform: uppercase; letter-spacing: .18em; color: var(--acc); }
+.fcta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.fcta p { margin: 0; color: var(--mut); font-size: 14px; }
+.btn.big { font-family: var(--font-head); font-size: 14px; padding: 10px 20px; border-radius: 9px; text-decoration: none; box-shadow: 0 10px 30px -10px rgba(5,195,221,.8); }
+.fnote { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); line-height: 1.7; max-width: 1400px; }
+.fnote a { color: var(--mut); }
+.fnote a:hover { color: var(--acc); }
+.fnote b { color: var(--mut); font-weight: 600; }

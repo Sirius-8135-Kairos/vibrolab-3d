@@ -115,7 +115,7 @@ function updateReadouts() {
 
 // ------------------------------------------------------------------ gráficos
 const QTY = {
-  disp: { name: 'Desplazamiento', short: 'x', unit: 'mm', k: 1000, col: '#4fc3f7', i: 1 },
+  disp: { name: 'Desplazamiento', short: 'x', unit: 'mm', k: 1000, col: '#05c3dd', i: 1 },
   vel: { name: 'Velocidad', short: 'v', unit: 'mm/s', k: 1000, col: '#81e6a5', i: 3 },
   acc: { name: 'Aceleración', short: 'a', unit: 'm/s²', k: 1, col: '#ffb74d', i: 4 },
 };
@@ -161,7 +161,7 @@ function drawBode() {
     amp.push(bq === 'amp' ? (p.mode === 'unb' ? rr * rr * H : H) : bq === 'disp' ? X * 1000 : bq === 'vel' ? w * X * 1000 : w * w * X);
   }
   const f = osc.w / (2 * Math.PI), rr = r(), H = M.frf(rr, p.z).H;
-  const bq = $('bodeQty').value, BQ = { amp: { l: p.mode === 'unb' ? 'X·m / (mₑ·e)' : 'X·k / F₀', u: 'Amplificación', c: '#4fc3f7' }, disp: { l: 'x [mm]', u: 'mm', c: QTY.disp.col }, vel: { l: 'v [mm/s]', u: 'mm/s', c: QTY.vel.col }, acc: { l: 'a [m/s²]', u: 'm/s²', c: QTY.acc.col } }[bq];
+  const bq = $('bodeQty').value, BQ = { amp: { l: p.mode === 'unb' ? 'X·m / (mₑ·e)' : 'X·k / F₀', u: 'Amplificación', c: '#05c3dd' }, disp: { l: 'x [mm]', u: 'mm', c: QTY.disp.col }, vel: { l: 'v [mm/s]', u: 'mm/s', c: QTY.vel.col }, acc: { l: 'a [m/s²]', u: 'm/s²', c: QTY.acc.col } }[bq];
   const series = [{ x: fx, y: amp, color: BQ.c, label: BQ.l, width: 2 }];
   let ip = 0; amp.forEach((v, i) => { if (v > amp[ip]) ip = i; });
   if ($('showTR').checked) series.push({ x: fx, y: tr, color: '#81e6a5', label: 'Transmisibilidad TR', width: 1.6 });
@@ -190,7 +190,7 @@ function drawDecay() {
   }
   const rec = decayRec || decay.rec;
   const xs = rec.xs.map((v) => v * 1000), ts = rec.ts;
-  const series = [{ x: ts, y: xs, color: '#4fc3f7', label: 'x(t)', width: 1.6 }];
+  const series = [{ x: ts, y: xs, color: '#05c3dd', label: 'x(t)', width: 1.6 }];
   if (decay) {
     const X0 = xs[decay.peaks[0]], t0 = ts[decay.peaks[0]], a = decay.zeta * 2 * Math.PI * decay.fd / Math.sqrt(1 - decay.zeta ** 2);
     const ex = ts.map((t) => X0 * Math.exp(-a * (t - t0)));

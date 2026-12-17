@@ -49,7 +49,7 @@ export class BalanceScene {
     addMesh(new THREE.BoxGeometry(0.02, 0.1, 0.05), std('#ffffff', 0, 0.3, { emissive: '#bbbbbb' }), disk, [-0.05, DISK_R - 0.06, 0], false);
     // agujeros
     this.holes = []; this.holeLabels = [];
-    const holeM = std('#0b0f14', 0.3, 0.8);
+    const holeM = std('#0d1827', 0.3, 0.8);
     for (let i = 0; i < ROTOR.holes; i++) {
       const deg = i * (360 / ROTOR.holes), p = this.holePos(deg);
       const h = addMesh(cylX(0.045, 0.045, 0.1, 16), holeM.clone(), disk, [-0.005, p.y, p.z], false);
@@ -69,10 +69,10 @@ export class BalanceScene {
     // flecha de giro
     const curve = new THREE.EllipseCurve(0, 0, DISK_R + 0.12, DISK_R + 0.12, Math.PI * 0.35, Math.PI * 0.05, true);
     const pts = curve.getPoints(30).map((p) => new THREE.Vector3(DISK_X - 0.1, SH + p.y, p.x));
-    const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#4fc3f7' }));
+    const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#05c3dd' }));
     sc.add(arc);
     const tip = pts[pts.length - 1], prev = pts[pts.length - 3];
-    const cone = addMesh(new THREE.ConeGeometry(0.04, 0.12, 12), std('#4fc3f7', 0, 0.5, { emissive: '#1a5a7a' }), sc, [tip.x, tip.y, tip.z], false);
+    const cone = addMesh(new THREE.ConeGeometry(0.04, 0.12, 12), std('#05c3dd', 0, 0.5, { emissive: '#1a5a7a' }), sc, [tip.x, tip.y, tip.z], false);
     cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip.clone().sub(prev).normalize());
     const gl = document.createElement('div'); gl.className = 'flabel'; gl.style.background = 'rgba(20,60,90,.85)'; gl.textContent = 'giro';
     const glo = new CSS2DObject(gl); glo.position.set(DISK_X - 0.1, SH + 0.55, 0.78); sc.add(glo);
@@ -97,7 +97,7 @@ export class BalanceScene {
       const l = new CSS2DObject(d); l.position.set(-0.05, 0.12, 0); g.add(l);
       this.disk.add(g); this.weightMeshes.set(w.deg, g);
     }
-    this.holes.forEach((h) => h.material.emissive.set(h.userData.deg === selected ? '#4fc3f7' : '#000'));
+    this.holes.forEach((h) => h.material.emissive.set(h.userData.deg === selected ? '#05c3dd' : '#000'));
   }
 
   /** u: { angle, running, shake (unidades de escena), phase (grados) } */

@@ -112,7 +112,7 @@ function drawPolarChart() {
   const o = O(), t = trialRun(), c = calc(), vecs = [];
   const all = runs.map((r) => r.amp); if (reading) all.push(reading.amp);
   const max = Math.max(1, ...all) * 1.2;
-  if (o) vecs.push({ amp: o.amp, deg: o.phase, color: '#4fc3f7', label: 'O' });
+  if (o) vecs.push({ amp: o.amp, deg: o.phase, color: '#05c3dd', label: 'O' });
   if (t) {
     vecs.push({ amp: t.amp, deg: t.phase, color: '#ffb74d', label: 'O+T' });
     vecs.push({ amp: C.abs(c.T), deg: C.arg(c.T), color: '#81e6a5', label: 'T', from: { amp: o.amp, deg: o.phase }, dash: [5, 4] });

@@ -1,7 +1,7 @@
 // Analizador FFT didáctico: muestreo, anti-aliasing, ventanas, promedios y unidades
 import { fft } from '../../core/fft.js';
 
-export const COLORS = ['#4fc3f7', '#ce93d8', '#81e6a5', '#ffb74d', '#ef9a9a'];
+export const COLORS = ['#05c3dd', '#ce93d8', '#81e6a5', '#ffb74d', '#ef9a9a'];
 
 const FT = [0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368];
 export function windowFn(type, n) {

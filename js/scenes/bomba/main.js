@@ -89,7 +89,7 @@ function drawCurves() {
     E.push(M.efficiency(p, Q) > 0 ? M.efficiency(p, Q) * KK.H0 : NaN);
     if (p.kind === 'pump') { NR.push(M.npshr(p, Q)); NA.push(M.npsha(p, Q)); }
   }
-  const series = [{ x: xs, y: Hm, color: '#4fc3f7', width: 2, label: p.kind === 'pump' ? 'H bomba' : 'Δp ventilador' }, { x: xs, y: Hs, color: '#ff8a65', width: 1.6, label: 'sistema' }];
+  const series = [{ x: xs, y: Hm, color: '#05c3dd', width: 2, label: p.kind === 'pump' ? 'H bomba' : 'Δp ventilador' }, { x: xs, y: Hs, color: '#ff8a65', width: 1.6, label: 'sistema' }];
   if ($('showEta').checked) series.push({ x: xs, y: E, color: '#81e6a5', width: 1.2, dash: [5, 3], label: `η (100 % = ${KK.H0} ${KK.hU})` });
   if (p.kind === 'pump' && $('showNpsh').checked) series.push({ x: xs, y: NR, color: '#ce93d8', width: 1.4, label: 'NPSHr' }, { x: xs, y: NA, color: '#fff176', width: 1.4, label: 'NPSHa' });
   const bep = r * KK.Qb, mk = [{ x: bep, label: 'BEP', color: '#81e6a5' }, { x: 0.7 * bep, label: '70 %', color: '#3d6b4f' }, { x: 1.2 * bep, label: '120 %', color: '#3d6b4f' }];

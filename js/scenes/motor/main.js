@@ -100,7 +100,7 @@ function drawCur() {
     add(fL - s.fr, 'fL−fr', '#ba68c8'); add(fL + s.fr, 'fL+fr', '#ba68c8');
     if (r !== 'zoom') { add(3 * fL, '3fL', '#fff176'); const b = fL * (M.BARS * (1 - s.s)) / (p.poles / 2); add(b - fL, 'PSH−', '#4db6ac'); add(b + fL, 'PSH+', '#4db6ac'); }
   }
-  const res = drawLines(cv, { series: [{ x: xs, y: ys, color: '#4fc3f7', width: 1.2 }], xRange: [x0, x1], yRange: [-95, 5], xLabel: 'Frecuencia (Hz)', yLabel: 'dB (0 = f_L)', markers: mk, legend: false,
+  const res = drawLines(cv, { series: [{ x: xs, y: ys, color: '#05c3dd', width: 1.2 }], xRange: [x0, x1], yRange: [-95, 5], xLabel: 'Frecuencia (Hz)', yLabel: 'dB (0 = f_L)', markers: mk, legend: false,
     hlines: [{ y: -54, color: '#2ecc7188', label: '−54 dB' }, { y: -42, color: '#f39c1288', label: '−42 dB' }] });
   if (hovC != null && hovC > res.L && hovC < res.L + res.pw) {
     const f = x0 + ((hovC - res.L) / res.pw) * (x1 - x0), pk = M.peakNear(cur.spec, cur.df, f, Math.max(2 * cur.df, (x1 - x0) / 300));

@@ -269,7 +269,7 @@ export class MachineScene {
       new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0.25, 0), new THREE.Vector3(0, 0.6, 0), new THREE.Vector3(0.3, 0.75, 0.2)), 20, 0.014, 8),
       std('#1e88e5', 0.1, 0.6));
     s.add(cable);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 32), std('#4fc3f7', 0, 0.5, { emissive: '#4fc3f7', emissiveIntensity: 1.5 }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 32), std('#05c3dd', 0, 0.5, { emissive: '#05c3dd', emissiveIntensity: 1.5 }));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.03; s.add(ring);
     this.sensorRing = ring;
   }

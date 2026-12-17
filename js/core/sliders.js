@@ -57,9 +57,9 @@ style.textContent = `
   .rng { display: flex; align-items: center; gap: 4px; width: 100%; }
   .rng input[type=range] { flex: 1; min-width: 40px; margin: 0; }
   .rng-btn { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; line-height: 20px; text-align: center; font-size: 15px; font-weight: 700;
-    color: var(--txt, #d7e1ea); background: #1f3346; border: 1px solid #2e4a63; border-radius: 5px; cursor: pointer; user-select: none; touch-action: manipulation; }
-  .rng-btn:hover { background: #28445e; border-color: var(--acc, #4fc3f7); }
-  .rng-btn:active { background: var(--acc, #4fc3f7); color: #04121c; }
+    color: var(--txt, #e9eef2); background: #1f3346; border: 1px solid #2e4a63; border-radius: 5px; cursor: pointer; user-select: none; touch-action: manipulation; }
+  .rng-btn:hover { background: #28445e; border-color: var(--acc, #05c3dd); }
+  .rng-btn:active { background: var(--acc, #05c3dd); color: #04121c; }
   .locked .fault .rng-btn { pointer-events: none; opacity: .25; }
   #vpTools .rng { width: auto; } #vpTools .rng input[type=range] { width: 90px; flex: 0 0 auto; }`;
 document.head.appendChild(style);

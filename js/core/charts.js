@@ -1,6 +1,6 @@
 // Gráficos 2D en canvas: espectro, forma de onda y órbita
 const C = {
-  bg: '#0f151c', grid: '#1f2a36', axis: '#5d6f80', txt: '#8fa3b5', line: '#4fc3f7', fill: 'rgba(79,195,247,0.12)',
+  bg: '#0f151c', grid: '#1f2a36', axis: '#5d6f80', txt: '#8fa3b5', line: '#05c3dd', fill: 'rgba(79,195,247,0.12)',
   peak: '#ffd180', hover: '#ffffff', ref: '#ff9e6d',
 };
 

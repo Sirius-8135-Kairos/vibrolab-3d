@@ -106,7 +106,7 @@ const az0 = mark('az', camAz), d0 = mark('d', camDist), t0 = mark('t', () => sta
 
 const LESSONS = [{
   id: 'quickstart', title: 'Inicio rápido de la interfaz',
-  intro: `<div class="gsym">👋 <b>¡Bienvenido a VibroLab 3D!</b><br>Este es un laboratorio virtual de vibraciones mecánicas. Cada escena enseña un concepto con una máquina en 3D, gráficos en vivo y lecciones guiadas como esta.</div>
+  intro: `<div class="gsym">👋 <b>¡Bienvenido a VibroLab 3D!</b><br>Este es el laboratorio virtual de vibraciones mecánicas de Sirius 8135. Cada escena enseña un concepto con una máquina en 3D, gráficos en vivo y lecciones guiadas como esta.</div>
     <p>En 3 minutos aprenderás a moverte por la interfaz. Todas las escenas comparten esta misma estructura.</p>`,
   steps: [
     S.info(`Esta <b>tarjeta de lección</b> te acompañará en cada escena:<ul>

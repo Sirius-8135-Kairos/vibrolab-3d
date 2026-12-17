@@ -118,7 +118,7 @@ function drawPolars() {
   const o = O(), r1 = R1(), r2 = R2(), c = calc(), p = c && weights.length && $('showCalc').checked ? predicted() : null;
   [0, 1].forEach((b) => {
     const vecs = [], all = runs.map((r) => r.V[b].amp);
-    if (o) vecs.push({ amp: o.V[b].amp, deg: o.V[b].phase, color: '#4fc3f7', label: 'O' });
+    if (o) vecs.push({ amp: o.V[b].amp, deg: o.V[b].phase, color: '#05c3dd', label: 'O' });
     if (r1) vecs.push({ amp: r1.V[b].amp, deg: r1.V[b].phase, color: '#ffb74d', label: 'P1' });
     if (r2) vecs.push({ amp: r2.V[b].amp, deg: r2.V[b].phase, color: '#ce93d8', label: 'P2' });
     runs.filter((r) => kindOf(r) === 'Verificación').forEach((r, i) => vecs.push({ amp: r.V[b].amp, deg: r.V[b].phase, color: r.ok ? '#2ecc71' : '#ef5350', label: `V${i + 1}` }));

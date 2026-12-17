@@ -19,7 +19,7 @@ function refresh() {
   view.setShims(al.shims);
   $('feetTable').innerHTML = '<tr><th>Pata</th><th>Calzas</th><th>Holgura (galgas)</th></tr>' + FOOT.map((f, i) => {
     const g = al.measured[i];
-    return `<tr data-foot="${i}" style="cursor:pointer" title="Medir esta pata"><td>${f}</td><td>${al.shims[i].toFixed(2)} mm</td><td style="color:${g == null ? '#8597a8' : g > 0.05 ? '#ff8a65' : '#81e6a5'}">${g == null ? 'sin medir' : g.toFixed(2) + ' mm'}</td></tr>`;
+    return `<tr data-foot="${i}" style="cursor:pointer" title="Medir esta pata"><td>${f}</td><td>${al.shims[i].toFixed(2)} mm</td><td style="color:${g == null ? '#9fb0c0' : g > 0.05 ? '#ff8a65' : '#81e6a5'}">${g == null ? 'sin medir' : g.toFixed(2) + ' mm'}</td></tr>`;
   }).join('');
   $('feetTable').querySelectorAll('tr[data-foot]').forEach((tr) => (tr.onclick = () => view.onFoot(+tr.dataset.foot)));
   if (selFoot == null) $('softBox').innerHTML = '';
@@ -56,7 +56,7 @@ function drawPlanes() {
     const series = [{ x: [-150, 650], y: [0, 0], color: '#ef5350', label: 'eje bomba', width: 2 }];
     const pts = [];
     if (r) {
-      const p = r[pl]; series.push({ x: ds, y: ds.map((d) => p.off + (p.ang * d) / 100), color: '#4fc3f7', label: 'eje motor (medido)', width: 2 });
+      const p = r[pl]; series.push({ x: ds, y: ds.map((d) => p.off + (p.ang * d) / 100), color: '#05c3dd', label: 'eje motor (medido)', width: 2 });
       for (const d of [200, 600]) { const e = p.off + (p.ang * d) / 100; pts.push({ x: d, y: e, color: '#ffd54f', label: `${mm(e)} mm` }); }
     }
     const m = r ? Math.max(0.2, ...[200, 600, 0].map((d) => Math.abs(r[pl].off + (r[pl].ang * d) / 100))) * 1.3 : 1;

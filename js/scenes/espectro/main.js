@@ -106,7 +106,7 @@ function compute() {
   $('peakTable').innerHTML = '<tr><th></th><th>f real</th><th>A real</th><th>f aparente</th><th>A leída</th></tr>' + sig.comps.map((c, i) => {
     if (!c.on) return '';
     const fa = apparent(c.f), rd = readAt(fa);
-    const fTxt = fa == null ? '<span style="color:#8597a8">filtrada</span>' : Math.abs(fa - c.f) > 0.01 ? `<b style="color:#ff8a65">${fa.toFixed(2)} ⚠</b>` : fa.toFixed(2);
+    const fTxt = fa == null ? '<span style="color:#9fb0c0">filtrada</span>' : Math.abs(fa - c.f) > 0.01 ? `<b style="color:#ff8a65">${fa.toFixed(2)} ⚠</b>` : fa.toFixed(2);
     return `<tr><td><i style="display:inline-block;width:9px;height:9px;background:${A.COLORS[i]}"></i></td><td>${c.f.toFixed(2)}</td><td>${(c.a * uf).toFixed(3)}</td><td>${fTxt}</td><td>${fa == null ? '—' : rd.toFixed(3)}</td></tr>`;
   }).join('');
   $('specTitle').textContent = `Espectro · ${an.lines} líneas · amplitud ${A.unitName(an.units)}${an.avg > 1 ? ` · ${an.avg} promedios` : ''}`;

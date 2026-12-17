@@ -51,7 +51,7 @@ function trend(m) {
 function drawTrends() {
   const m = plant.machines[sel], h = m.history.filter((x) => x.vel != null);
   const xs = h.map((x) => x.month), mk = m.actions.map((a) => ({ x: a.month, label: a.txt.startsWith('Repar') ? '🛠' : a.txt.startsWith('💥') ? '💥' : '', color: a.txt.startsWith('💥') ? '#ef5350' : '#ffd54f' })).filter((x) => x.label);
-  drawLines($('cvVel'), { series: [{ x: xs, y: h.map((x) => x.vel), color: '#4fc3f7', label: 'velocidad global [mm/s RMS]', width: 2 }], xRange: [0, M.MONTHS], yRange: [0, Math.max(6, ...h.map((x) => x.vel)) * 1.05],
+  drawLines($('cvVel'), { series: [{ x: xs, y: h.map((x) => x.vel), color: '#05c3dd', label: 'velocidad global [mm/s RMS]', width: 2 }], xRange: [0, M.MONTHS], yRange: [0, Math.max(6, ...h.map((x) => x.vel)) * 1.05],
     hlines: [{ y: M.ISO.A, color: '#2ecc71', label: 'A/B' }, { y: M.ISO.B, color: '#c6d63a', label: 'B/C alarma' }, { y: M.ISO.C, color: '#e74c3c', label: 'C/D peligro' }], markers: mk, yLabel: 'mm/s', top: 8,
     points: h.length ? [{ x: xs[xs.length - 1], y: h[h.length - 1].vel, color: '#fff', r: 4 }] : [] });
   drawLines($('cvGE'), { series: [{ x: xs, y: h.map((x) => x.gE), color: '#ffb74d', label: 'envolvente [gE]', width: 2 }], xRange: [0, M.MONTHS], yRange: [0, Math.max(4, ...h.map((x) => x.gE)) * 1.05],
@@ -60,7 +60,7 @@ function drawTrends() {
 function drawPF() {
   const xs = [], ys = [];
   for (let i = 0; i <= 100; i++) { const x = i / 100; xs.push(x); ys.push(1 - Math.pow(x, 1.8)); }
-  const pts = [[0.35, 'P: envolvente / ultrasonido', '#ffb74d'], [0.62, 'velocidad global', '#4fc3f7'], [0.8, 'ruido audible', '#ce93d8'], [0.92, 'temperatura', '#ef9a9a'], [1, 'F: falla funcional', '#ef5350']]
+  const pts = [[0.35, 'P: envolvente / ultrasonido', '#ffb74d'], [0.62, 'velocidad global', '#05c3dd'], [0.8, 'ruido audible', '#ce93d8'], [0.92, 'temperatura', '#ef9a9a'], [1, 'F: falla funcional', '#ef5350']]
     .map(([x, l, c]) => ({ x, y: 1 - Math.pow(x, 1.8), color: c, label: l }));
   const m = plant.machines[sel];
   if (plant.month >= M.MONTHS && m.fault !== 'none') { const c = Math.min(1, plant.cond(m)); pts.push({ x: Math.pow(c, 1 / 1.8), y: 1 - c, color: '#fff', label: `${m.name} (real)`, r: 6 }); }

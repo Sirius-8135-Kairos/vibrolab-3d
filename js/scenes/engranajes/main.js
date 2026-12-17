@@ -61,13 +61,13 @@ function draw() {
   if (p.mode === 'gear') {
     if ($('mk').checked) {
       for (let h = 1; h <= 3; h++) mk.push({ f: h * g.gmf, label: h > 1 ? `${h}GMF` : 'GMF', color: '#ffd54f' });
-      if (v.zoom === 'gmf') for (let k = -3; k <= 3; k++) if (k) { mk.push({ f: g.gmf + k * g.f1, label: k === 1 ? '+f₁' : '', color: '#4fc3f7' }); mk.push({ f: g.gmf + k * g.f2, label: k === 1 ? '+f₂' : '', color: '#ce93d8' }); }
-      if (v.zoom === 'low') { mk.push({ f: g.f1, label: 'f₁', color: '#4fc3f7' }); mk.push({ f: g.f2, label: 'f₂', color: '#ce93d8' }); }
+      if (v.zoom === 'gmf') for (let k = -3; k <= 3; k++) if (k) { mk.push({ f: g.gmf + k * g.f1, label: k === 1 ? '+f₁' : '', color: '#05c3dd' }); mk.push({ f: g.gmf + k * g.f2, label: k === 1 ? '+f₂' : '', color: '#ce93d8' }); }
+      if (v.zoom === 'low') { mk.push({ f: g.f1, label: 'f₁', color: '#05c3dd' }); mk.push({ f: g.f2, label: 'f₂', color: '#ce93d8' }); }
     }
     fmax = v.zoom === 'full' ? 2000 : v.zoom === 'low' ? 100 : g.gmf * 1.25;
     fmin = v.zoom === 'gmf' ? g.gmf * 0.75 : 0;
   } else {
-    if ($('mk').checked) { for (let h = 1; h <= 4; h++) mk.push({ f: h * b.fb, label: `${h > 1 ? h : ''}fb`, color: '#81e6a5' }); mk.push({ f: b.f1, label: 'f₁', color: '#4fc3f7' }); mk.push({ f: b.f2, label: 'f₂', color: '#ce93d8' }); }
+    if ($('mk').checked) { for (let h = 1; h <= 4; h++) mk.push({ f: h * b.fb, label: `${h > 1 ? h : ''}fb`, color: '#81e6a5' }); mk.push({ f: b.f1, label: 'f₁', color: '#05c3dd' }); mk.push({ f: b.f2, label: 'f₂', color: '#ce93d8' }); }
     fmax = v.zoom === 'low' ? 40 : 100;
   }
   const df = sig.fs / sig.x.length;

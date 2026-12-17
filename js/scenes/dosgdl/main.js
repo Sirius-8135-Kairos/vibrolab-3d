@@ -18,7 +18,7 @@ const QTY = {
 let hist = [], lastChange = 0, ready = false;
 const TWIN = 8;   // ventana de tiempo mostrada [s] (varios periodos de batido)
 const hits = { h: 0, v: 0 };
-const cH = '#4fc3f7', cV = '#81e6a5';
+const cH = '#05c3dd', cV = '#81e6a5';
 
 // ------------------------------------------------------------------ controles
 function bind(id, key, fmt) {

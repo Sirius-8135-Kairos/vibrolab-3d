@@ -72,7 +72,7 @@ export class MotorScene {
     // indicador del campo giratorio: dos "polos" luminosos que giran a la velocidad síncrona
     this.field = new THREE.Group(); this.field.position.set(LEN / 2 + 0.24, SH, 0); sc.add(this.field);
     this.fieldMarks = [];
-    for (let i = 0; i < 6; i++) this.fieldMarks.push(addMesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? '#4fc3f7' : '#ff7043' }), this.field, [0, 0, 0], false));
+    for (let i = 0; i < 6; i++) this.fieldMarks.push(addMesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? '#05c3dd' : '#ff7043' }), this.field, [0, 0, 0], false));
     this.fieldRing = addMesh(cylX(RS - 0.06, RS - 0.06, 0.01, 48), std('#0d2236', 0.2, 0.8, { transparent: true, opacity: 0.6 }), this.field, [0, 0, 0], false);
     // pinza de corriente en un cable de alimentación
     const cableMat = std('#1b1b1b', 0.2, 0.8);

@@ -64,7 +64,7 @@ function draw() {
   const n = Math.round(M.FS * Math.min(0.25, 8 / Math.max(F().FTF, 1)));
   const ts = Array.from({ length: n }, (_, i) => (i / M.FS) * 1000);
   const series = v.proc === 'raw' ? [{ x: ts, y: Array.from(sig.x.subarray(0, n)), color: '#81e6a5', label: 'aceleración cruda', width: 1 }]
-    : v.proc === 'bp' ? [{ x: ts, y: Array.from(sig.bp.subarray(0, n)), color: '#4fc3f7', label: `filtrada ${v.lo}–${v.hi} Hz`, width: 1 }]
+    : v.proc === 'bp' ? [{ x: ts, y: Array.from(sig.bp.subarray(0, n)), color: '#05c3dd', label: `filtrada ${v.lo}–${v.hi} Hz`, width: 1 }]
     : [{ x: ts, y: Array.from(sig.bp.subarray(0, n)), color: '#2c4f66', label: 'filtrada', width: 1 }, { x: ts, y: Array.from(sig.env.subarray(0, n)), color: '#ffd54f', label: 'envolvente', width: 1.6 }];
   drawLines($('cvTime'), { series, xRange: [0, ts[n - 1]], symmetric: true, minSpan: 0.05, xLabel: 'Tiempo (ms)', yLabel: 'g' });
   $('tTitle').textContent = { raw: 'Paso 0 · Señal cruda', bp: 'Paso 1 · Filtrada pasa-banda', env: 'Paso 2 · Envolvente' }[v.proc];
