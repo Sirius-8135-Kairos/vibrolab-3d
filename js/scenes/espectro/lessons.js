@@ -6,7 +6,24 @@ const f2 = (v) => v.toFixed(2);
 
 export const LESSONS = [
   {
-    id: 'fourier', title: '1 · Descomposición de Fourier (animación)', preset: 'basic', decomp: true,
+    id: 'domains', title: '1 · Tiempo y frecuencia: dos vistas de la misma señal', preset: 'basic',
+    intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Entender qué es un espectro: la misma vibración vista "de lado".</div>
+      <p>El sensor solo ve la <b>suma</b> (línea amarilla del plano frontal). Pero esa suma está formada por varias senoides de distinta frecuencia, ordenadas a lo largo del eje de <b>frecuencia</b>.</p>`,
+    steps: [
+      S.when((a) => a.view === 'time', '👉 Pulsa <b>⟷ Vista tiempo</b> (abajo a la derecha de la escena 3D): verás la señal como la ve un osciloscopio.', '.viewBtns [data-v="time"]'),
+      S.info('Desde el frente, todas las senoides se superponen y la suma (amarilla) parece compleja: es la <b>forma de onda</b>. Es difícil saber qué frecuencias contiene.', '#viewport'),
+      S.when((a) => a.view === 'freq', '👉 Ahora pulsa <b>⟂ Vista frecuencia</b>: miramos el mismo cubo desde el costado.', '.viewBtns [data-v="freq"]'),
+      S.info((a) => `Desde el costado cada senoide se ve como una <b>barra</b>: su posición indica la frecuencia y su altura, la amplitud. ¡Eso es un <b>espectro</b>! Compáralo con el gráfico de espectro inferior: picos en ${a.onComps().map((c) => tv(c.f + ' Hz')).join(', ')}.`, '#cvSpec'),
+      S.when((a) => a.view === 'iso', '👉 Vuelve a la <b>◇ Vista 3D</b> y gira la cámara para ver ambas vistas a la vez.', '.viewBtns [data-v="iso"]'),
+      S.when((a) => a.comps[1].a >= 1.2, '👉 Edita la <b>amplitud de la componente 2</b> (tabla de la izquierda) a 1.2 o más. Observa cómo cambia la forma de onda y cómo crece solo una barra del espectro.', '#comps tr:nth-child(3)'),
+      S.quiz('¿Por qué los analistas prefieren el espectro a la forma de onda para el diagnóstico?',
+        ['Porque es más bonito', 'Porque separa la vibración en frecuencias, y cada falla excita frecuencias características', 'Porque elimina el ruido'], 1,
+        'Exacto. Cada mecanismo de falla tiene su "firma" de frecuencias (1X, 2X, BPFO…). La forma de onda sigue siendo útil para impactos y modulaciones.'),
+    ],
+    conclusion: { title: '✅ Dos vistas', rows: [['Forma de onda', 'Amplitud vs tiempo: lo que mide el sensor'], ['Espectro', 'Amplitud vs frecuencia: la señal descompuesta (FFT)'], ['Clave', 'Son la misma información vista desde dos ejes distintos']] },
+  },
+  {
+    id: 'fourier', title: '2 · Descomposición de Fourier (animación)', preset: 'basic', decomp: true,
     introEnter: (a) => a.stage('signal'),
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Ver, paso a paso, cómo una vibración compleja se <b>descompone</b> en senoides (dominio de la frecuencia) y cómo esas senoides se <b>recomponen</b> en la señal original (dominio del tiempo).</div>
       <p>En la escena ves de frente la <b>forma de onda</b> que mide el sensor (amarilla), como en un osciloscopio. Parece complicada: ¿qué frecuencias contiene? Avanza con <b>Siguiente</b> a tu ritmo.</p>`,
@@ -26,23 +43,6 @@ export const LESSONS = [
     ],
     conclusionEnter: (a) => a.stage('time'),
     conclusion: { title: '✅ Descomposición y recomposición', rows: [['Descomponer', 'Señal en el tiempo → suma de senoides → espectro (FFT)'], ['Recomponer', 'Sumar las senoides → señal original (FFT inversa)'], ['Clave', 'Tiempo y frecuencia contienen la misma información'], ['Repetir', 'Botón 🎬 Descomposición de Fourier en la escena']] },
-  },
-  {
-    id: 'domains', title: '2 · Tiempo y frecuencia: dos vistas de la misma señal', preset: 'basic',
-    intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Entender qué es un espectro: la misma vibración vista "de lado".</div>
-      <p>El sensor solo ve la <b>suma</b> (línea amarilla del plano frontal). Pero esa suma está formada por varias senoides de distinta frecuencia, ordenadas a lo largo del eje de <b>frecuencia</b>.</p>`,
-    steps: [
-      S.when((a) => a.view === 'time', '👉 Pulsa <b>⟷ Vista tiempo</b> (abajo a la derecha de la escena 3D): verás la señal como la ve un osciloscopio.', '.viewBtns [data-v="time"]'),
-      S.info('Desde el frente, todas las senoides se superponen y la suma (amarilla) parece compleja: es la <b>forma de onda</b>. Es difícil saber qué frecuencias contiene.', '#viewport'),
-      S.when((a) => a.view === 'freq', '👉 Ahora pulsa <b>⟂ Vista frecuencia</b>: miramos el mismo cubo desde el costado.', '.viewBtns [data-v="freq"]'),
-      S.info((a) => `Desde el costado cada senoide se ve como una <b>barra</b>: su posición indica la frecuencia y su altura, la amplitud. ¡Eso es un <b>espectro</b>! Compáralo con el gráfico de espectro inferior: picos en ${a.onComps().map((c) => tv(c.f + ' Hz')).join(', ')}.`, '#cvSpec'),
-      S.when((a) => a.view === 'iso', '👉 Vuelve a la <b>◇ Vista 3D</b> y gira la cámara para ver ambas vistas a la vez.', '.viewBtns [data-v="iso"]'),
-      S.when((a) => a.comps[1].a >= 1.2, '👉 Edita la <b>amplitud de la componente 2</b> (tabla de la izquierda) a 1.2 o más. Observa cómo cambia la forma de onda y cómo crece solo una barra del espectro.', '#comps tr:nth-child(3)'),
-      S.quiz('¿Por qué los analistas prefieren el espectro a la forma de onda para el diagnóstico?',
-        ['Porque es más bonito', 'Porque separa la vibración en frecuencias, y cada falla excita frecuencias características', 'Porque elimina el ruido'], 1,
-        'Exacto. Cada mecanismo de falla tiene su "firma" de frecuencias (1X, 2X, BPFO…). La forma de onda sigue siendo útil para impactos y modulaciones.'),
-    ],
-    conclusion: { title: '✅ Dos vistas', rows: [['Forma de onda', 'Amplitud vs tiempo: lo que mide el sensor'], ['Espectro', 'Amplitud vs frecuencia: la señal descompuesta (FFT)'], ['Clave', 'Son la misma información vista desde dos ejes distintos']] },
   },
   {
     id: 'resolution', title: '3 · Resolución: ¿son uno o dos picos?', preset: 'lf2',

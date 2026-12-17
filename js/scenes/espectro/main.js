@@ -180,10 +180,10 @@ const app = {
 };
 const guide = new Guide(app, LESSONS, {
   scene: 'espectro', container: $('viewport'), title: 'Lecciones · de la señal al espectro',
-  intro: 'Seis lecciones: la descomposición de Fourier animada, y cómo un analizador convierte la señal en espectro y cómo configurarlo correctamente.',
+  intro: 'Seis lecciones: tiempo y frecuencia, la descomposición de Fourier animada, y cómo un analizador convierte la señal en espectro y cómo configurarlo correctamente.',
 });
 $('btnGuide').onclick = () => guide.openMenu();
-$('btnDecomp').onclick = () => guide.start(0);   // abre la lección animada de Fourier
+$('btnDecomp').onclick = () => guide.start(LESSONS.findIndex((L) => L.id === 'fourier'));   // abre la lección animada de Fourier
 markVisited('espectro');
 
 loadPreset('basic');
