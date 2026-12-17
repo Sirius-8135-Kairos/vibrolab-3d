@@ -11,11 +11,12 @@
   --navy-deep: #0d1827;
   --cyan-hover: #2ad4ec;
   --cyan-deep: #0792a6;
-  --font-head: "Barlow Semi Condensed", "Barlow", "Segoe UI", sans-serif;
+  --font-head: "Barlow Semi Condensed", "Inter", "Segoe UI", sans-serif;
+  --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
-  font: 14.5px/1.45 "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  font: 13.5px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
 header { height: 46px; display: flex; align-items: center; justify-content: space-between;
   padding: 0 14px; background: linear-gradient(90deg, #0d1827, #121f32); border-bottom: 1px solid var(--line); }
 .brand { font-size: 17px; font-weight: 600; letter-spacing: .3px; }
@@ -228,3 +229,11 @@ h3, .brand .pname, .module h2, .hero h1, .ctitle, #guide .gtitle { font-family: 
 .brand .pname .logo { color: var(--acc); font-size: 20px; margin-right: 2px; }
 .brand small { font-size: 13px; }
 .hint, .mini, .note, .ctl small, .tile .tl { font-size: 12.5px; }
+
+/* Tipografía de las escenas: Inter (diseñada para pantallas, cifras tabulares, x-height alta) */
+body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; letter-spacing: 0; }
+h3, #guide .gtitle, .hdr-stats { font-family: var(--font-ui); }
+h3 { font-size: 12px; letter-spacing: .08em; font-weight: 600; }
+output, .tile .tv, table, .mini { font-variant-numeric: tabular-nums; }
+.hint, .mini, .note, .ctl small, .tile .tl { font-size: 12px; line-height: 1.45; }
+#guide .gtext { font-size: 14px; line-height: 1.6; }
