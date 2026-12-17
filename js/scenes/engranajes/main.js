@@ -3,6 +3,8 @@ import { TransmissionScene } from './scene3d.js';
 import { LESSONS } from './lessons.js';
 import { drawSpectrum, drawLines } from '../../core/charts.js';
 import { rmsSpectrum } from '../../core/fft.js';
+import { SpectrumReference } from '../../core/reference.js';
+import { Sonifier, attachSoundUI } from '../../core/sound.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
 
@@ -51,6 +53,7 @@ function compute() {
     $('formula').innerHTML = `f<sub>b</sub> = π·d₁·f₁ / L = π·${p.d1}·${b.f1.toFixed(2)} / ${p.L}<br>f₂ = f₁·d₁/d₂`;
   }
   $('hdrInfo').textContent = p.mode === 'gear' ? `Reductor ${p.z1}/${p.z2} · ${p.rpm} RPM` : `Correa d₁=${p.d1} d₂=${p.d2} L=${p.L} mm`;
+  snd.refresh();
   draw();
 }
 function draw() {
@@ -71,6 +74,7 @@ function draw() {
   }
   const df = sig.fs / sig.x.length;
   drawSpectrum($('cvSpec'), {
+    ref: refSpec.get(p.mode),
     amp: sig.spec, df, fmin, fmax, f1: 0, xUnit: 'Hz', unit: sig.unit === 'g' ? 'Aceleración (g RMS)' : 'Velocidad (mm/s RMS)', unitShort: sig.unit,
     markers: mk, hoverX, log: $('logY').checked, minY: sig.unit === 'g' ? 0.02 : 0.2, peakFmt: (f) => `${f.toFixed(f < 100 ? 2 : 1)}`,
   });
@@ -80,6 +84,14 @@ function draw() {
   drawLines($('cvWave'), { series: [{ x: ts, y: Array.from(sig.x.subarray(0, n)), color: '#81e6a5', width: 1 }], xRange: [0, ts[n - 1]], symmetric: true, minSpan: 0.05, xLabel: 'Tiempo (ms)', yLabel: sig.unit });
   $('wTitle').textContent = p.mode === 'gear' ? 'Forma de onda (aceleración, 3 vueltas del piñón)' : 'Forma de onda (velocidad)';
 }
+const GF = { none: 'sano', wear: 'desgaste', ecc: 'rueda excéntrica', tooth: 'diente roto', mis: 'desalineado' }, BF = { none: 'sana', worn: 'correa gastada', ecc: 'polea excéntrica', mis: 'poleas desalineadas' };
+const refSpec = new SpectrumReference($('zoom').parentElement, {
+  getSnapshot: () => (sig ? { key: p.mode, amp: sig.spec, df: sig.fs / sig.x.length, label: p.mode === 'gear' ? `${p.z1}/${p.z2} · ${GF[p.fault]}` : BF[p.bfault] } : null),
+  onChange: () => draw(),
+});
+const snd = new Sonifier({ getSignal: () => (sig ? { x: sig.x, fs: sig.fs } : null), ref: 1 });
+snd.opts.getSignal = ((g) => () => { snd.opts.ref = p.mode === 'gear' ? 1 : 8; return g(); })(snd.opts.getSignal);
+attachSoundUI($('left'), snd, { transpose: [1, 4, 8], hint: 'Engranajes: se oye el "silbido" de la frecuencia de engrane y cómo cambia con el desgaste o un diente roto (golpe por vuelta). Correas: la señal es de baja frecuencia; usa "Transponer ×4" u ×8 para oír los batidos.' });
 const cv = $('cvSpec');
 cv.addEventListener('mousemove', (e) => { hoverX = e.clientX - cv.getBoundingClientRect().left; draw(); });
 cv.addEventListener('mouseleave', () => { hoverX = null; draw(); });

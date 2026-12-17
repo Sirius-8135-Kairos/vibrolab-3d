@@ -3,6 +3,8 @@ import { BearingScene } from './scene3d.js';
 import { LESSONS } from './lessons.js';
 import { drawSpectrum, drawLines } from '../../core/charts.js';
 import { rmsSpectrum, bandpass, envelope } from '../../core/fft.js';
+import { SpectrumReference } from '../../core/reference.js';
+import { Sonifier, attachSoundUI } from '../../core/sound.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
 
@@ -54,6 +56,7 @@ function compute() {
   const fr = F(), o = (k) => `${fr[k].toFixed(2)} <small>Hz · ${(fr[k] / f1()).toFixed(3)}X</small>`;
   $('ftiles').innerHTML = ['FTF', 'BSF', 'BPFO', 'BPFI'].map((k) => `<div class="tile"><div class="tl">${k}</div><div class="tv">${o(k)}</div></div>`).join('');
   $('hdrInfo').textContent = `${p.g.n} bolas · ${p.rpm} RPM · ${p.hidden ? 'defecto oculto' : { none: 'sano', outer: 'pista exterior', inner: 'pista interior', ball: 'bola', cage: 'jaula' }[p.defect]} · ${M.STAGES[p.stage].name}`;
+  snd.refresh();
   draw();
 }
 function draw() {
@@ -73,12 +76,20 @@ function draw() {
   const env = v.smode === 'env';
   const fmax = +v.sfmax;
   drawSpectrum($('cvSpec'), {
+    ref: refSpec.get(v.smode),
     amp: env ? sig.envSpec : sig.accSpec, df: M.FS / M.N, fmax, f1: f1(), xUnit: 'Hz',
     unit: env ? 'Envolvente (gE RMS)' : 'Aceleración (g RMS)', unitShort: env ? 'gE' : 'g', markers: fmax > 1000 ? [] : mk, hoverX,
     log: $('logY').checked, minY: 0.005, minPeak: 0.002,
   });
   $('sTitle').textContent = env ? `Paso 3 · Espectro de envolvente (banda ${v.lo}–${v.hi} Hz)` : 'Espectro de aceleración';
 }
+const DEFN = { none: 'sano', outer: 'pista ext.', inner: 'pista int.', ball: 'bola', cage: 'jaula' };
+const refSpec = new SpectrumReference($('smode').parentElement, {
+  getSnapshot: () => (sig ? { key: v.smode, amp: v.smode === 'env' ? sig.envSpec : sig.accSpec, df: M.FS / M.N, label: p.hidden ? 'defecto oculto' : `${DEFN[p.defect]} · etapa ${p.stage}` } : null),
+  onChange: () => draw(),
+});
+const snd = new Sonifier({ getSignal: () => (sig ? { x: sig.x, fs: M.FS } : null), ref: 1.5 });
+attachSoundUI($('left'), snd, { hint: 'Se oye la aceleración en el alojamiento. Compara un rodamiento sano con uno dañado y recorre las etapas de degradación: del "tic-tic" metálico de los impactos al ruido áspero de la etapa 4.' });
 const cv = $('cvSpec');
 cv.addEventListener('mousemove', (e) => { hoverX = e.clientX - cv.getBoundingClientRect().left; draw(); });
 cv.addEventListener('mouseleave', () => { hoverX = null; draw(); });

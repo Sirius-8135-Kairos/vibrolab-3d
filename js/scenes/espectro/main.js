@@ -2,6 +2,7 @@ import * as A from './analyzer.js';
 import { SpectrumCube } from './scene3d.js';
 import { LESSONS } from './lessons.js';
 import { drawSpectrum, drawLines } from '../../core/charts.js';
+import { SpectrumReference } from '../../core/reference.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
 
@@ -118,6 +119,7 @@ function draw() {
   const amp = res.amp.map((v) => v * uf);
   const markers = $('showTrueF').checked ? sig.comps.map((c, i) => (c.on && c.f <= an.fmax ? { f: c.f, label: `${c.f}`, color: A.COLORS[i] } : null)).filter(Boolean) : [];
   drawSpectrum($('cvSpec'), {
+    ref: refSpec.get('s'),
     amp, df: P.df, fmax: an.fmax, f1: 0, xUnit: 'Hz', unit: `Amplitud (mm/s ${A.unitName(an.units)})`, unitShort: 'mm/s',
     markers, hoverX, log: $('logY').checked, minY: 0.05, minPeak: 0.02, stems: true, peakFmt: (f) => `${f.toFixed(f < 100 ? 2 : 1)} Hz`,
   });
@@ -147,6 +149,12 @@ function draw() {
   $('waveTitle').textContent = full ? 'Bloque adquirido × ventana' : 'Muestras (zoom al inicio del bloque)';
 }
 
+const WINN = { rect: 'rectangular', hann: 'Hanning', flattop: 'flat-top' };
+const refSpec = new SpectrumReference($('showTrueF').parentElement.parentElement, {
+  getSnapshot: () => (res ? { key: 's', amp: res.amp.map((x) => x * A.unitFactor(an.units)), df: par().df, label: `${an.lines} líneas · ${WINN[an.win]} · ${an.avg} prom.` } : null),
+  onChange: () => draw(),
+  title: 'Guarda el espectro actual para compararlo después de cambiar la configuración del analizador (ventana, líneas, promedios…)',
+});
 const cv = $('cvSpec');
 cv.addEventListener('mousemove', (e) => { hoverX = e.clientX - cv.getBoundingClientRect().left; draw(); });
 cv.addEventListener('mouseleave', () => { hoverX = null; draw(); });
