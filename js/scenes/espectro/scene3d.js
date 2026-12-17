@@ -49,7 +49,7 @@ export class SpectrumCube {
 
     this.sumLine = line('#ffd54f', NP); sc.add(this.sumLine);
     this.ghostLine = line('#8fa3b5', NP, 0.35); this.ghostLine.visible = false; sc.add(this.ghostLine);   // señal original (animación)
-    this.anim = null; this.animDone = false; this.onCaption = null;
+    this.dec = null;
     this.comps = []; this.bars = []; this.tags = [];
     for (let i = 0; i < 5; i++) {
       const l = line(COLORS[i], NP, 0.9); l.material.transparent = true; sc.add(l); this.comps.push(l);
@@ -72,45 +72,38 @@ export class SpectrumCube {
     this.stage.flyTo(V.pos, V.target);
   }
 
-  /** Animación de descomposición: la señal compleja se separa en sus senoides, una por una.
-   *  order: índices de las componentes activas (de menor a mayor frecuencia). */
-  startDecomp(order) {
-    this.anim = { t: 0, order, last: performance.now(), phase: '', T0: 3, D: 3.4 };
-    this.animDone = false;
-    this.setView('time');
+  // ---------------------------------------------------------------- modo "descomposición" (lección guiada)
+  // Cada componente tiene un estado { show, ext, bar } ∈ [0,1]:
+  //   show = visibilidad de la senoide · ext = 0 sobre la señal (plano del tiempo) … 1 en su frecuencia · bar = altura de su barra.
+  // La señal amarilla es la suma de lo que NO se ha extraído: Σ (1 − ext)·senoide.
+  beginDecomp(order) {
+    const z = () => ({ show: 0, ext: 0, bar: 0 });
+    this.dec = { order, cur: {}, from: {}, tgt: {} };
+    for (const i of order) { this.dec.cur[i] = z(); this.dec.from[i] = z(); this.dec.tgt[i] = { ...z(), t: 0, delay: 0, dur: 1 }; }
+    this.ghostLine.visible = true;
   }
-  stopDecomp() { this.anim = null; this.ghostLine.visible = false; this.caption(''); }
-  caption(html) { if (this.onCaption) this.onCaption(html); }
-
-  /** progreso de la animación para la componente i: { show (0..1), ext (0..1 extraída), bar (0..1) } */
-  animState(i) {
-    const A = this.anim; if (!A) return { show: 1, ext: 1, bar: 1 };
-    const k = A.order.indexOf(i); if (k < 0) return { show: 0, ext: 0, bar: 0 };
-    const t = A.t - A.T0 - k * A.D, ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
-    return { show: ease(t / 0.9), ext: ease((t - 0.9) / 1.3), bar: ease((t - 2.2) / 1.0) };
+  endDecomp() { this.dec = null; this.ghostLine.visible = false; }
+  /** targets(k, i) → { show, ext, bar, delay (s), dur (s) } para la componente i (k = orden por frecuencia) */
+  setStage(targets, view) {
+    if (!this.dec) return;
+    const now = performance.now();
+    this.dec.order.forEach((i, k) => {
+      this.dec.from[i] = { ...this.dec.cur[i] };
+      this.dec.tgt[i] = { show: 0, ext: 0, bar: 0, delay: 0, dur: 1.6, ...targets(k, i), t: now };
+    });
+    if (view) this.setView(view);
   }
-
-  stepAnim(sig) {
-    const A = this.anim, now = performance.now(); A.t += Math.min(0.1, (now - A.last) / 1000); A.last = now;
-    const n = A.order.length, tEnd = A.T0 + n * A.D;
-    let phase, html;
-    if (A.t < A.T0) { phase = 'intro'; html = '<b>1 ·</b> Esta es la señal que mide el sensor (amarilla): una <b>forma de onda compleja</b>. ¿Qué frecuencias contiene?'; }
-    else if (A.t < tEnd) {
-      const k = Math.floor((A.t - A.T0) / A.D), c = sig.comps[A.order[k]], tt = (A.t - A.T0) % A.D;
-      phase = 'comp' + k;
-      const fTxt = `<b style="color:${COLORS[A.order[k]]}">${c.f.toFixed(c.f < 10 ? 2 : 1)} Hz</b>`;
-      html = tt < 0.9 ? `<b>${k + 2} ·</b> Dentro de ella hay una senoide de ${fTxt} y amplitud ${c.a.toFixed(2)}…`
-        : tt < 2.2 ? `<b>${k + 2} ·</b> …la separamos y la llevamos a su lugar en el eje de <b>frecuencia</b>. La señal restante (amarilla) se simplifica.`
-        : `<b>${k + 2} ·</b> Su amplitud queda como una <b>barra</b> en ${fTxt}: una línea del espectro.`;
-    } else if (A.t < tEnd + 3) { phase = 'residual'; html = `<b>${n + 2} ·</b> Lo que queda es ≈ 0: la forma de onda era <b>exactamente la suma</b> de estas ${n} senoides.`; }
-    else if (A.t < tEnd + 7) { phase = 'freq'; html = `<b>${n + 3} ·</b> Vista desde el costado: cada senoide es una barra. Eso es el <b>espectro</b> que calcula la FFT.`; }
-    else { this.anim = null; this.animDone = true; this.ghostLine.visible = false; this.caption(''); return; }
-    if (phase !== A.phase) {
-      if (phase === 'comp0') this.setView('iso');
-      if (phase === 'freq') this.setView('freq');
-      A.phase = phase;
+  stepDecomp() {
+    const now = performance.now(), ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+    for (const i of this.dec.order) {
+      const T = this.dec.tgt[i], F = this.dec.from[i], C = this.dec.cur[i];
+      const u = ease(Math.min(1, Math.max(0, (now - T.t) / 1000 - T.delay) / T.dur));
+      for (const k of ['show', 'ext', 'bar']) C[k] = F[k] + (T[k] - F[k]) * u;
     }
-    this.caption(html);
+  }
+  animState(i) {
+    if (!this.dec) return { show: 1, ext: 1, bar: 1 };
+    return this.dec.cur[i] || { show: 0, ext: 0, bar: 0 };
   }
 
   /** sig: señal; fScale: Hz a lo largo de ZL; Tview: segundos a lo largo de XL; tau: tiempo animado */
@@ -119,9 +112,8 @@ export class SpectrumCube {
     const zf = (f) => Math.min(ZL, (f / fScale) * ZL);
     const sum = this.sumLine.geometry.attributes.position;
     const sums = new Float32Array(NP), ghost = new Float32Array(NP);
-    if (this.anim) this.stepAnim(sig);
-    const animOn = !!this.anim;
-    this.ghostLine.visible = animOn;
+    if (this.dec) this.stepDecomp();
+    const animOn = !!this.dec;
     sig.comps.forEach((c, i) => {
       const l = this.comps[i], b = this.bars[i], tg = this.tags[i], lk = this.links[i];
       const vis = c.on && c.f > 0, st = this.animState(i);
@@ -131,7 +123,7 @@ export class SpectrumCube {
       const pos = l.geometry.attributes.position, z = 0.02 + (zf(c.f) - 0.02) * st.ext, w = 2 * Math.PI * c.f, ph = (c.ph * Math.PI) / 180;
       for (let k = 0; k < NP; k++) {
         const t = tau + (k / (NP - 1)) * Tview, v = c.a * Math.sin(w * t + ph);
-        pos.setXYZ(k, (k / (NP - 1)) * XL, Y0 + v * ys, z); sums[k] += v * (1 - st.ext); ghost[k] += v;
+        pos.setXYZ(k, (k / (NP - 1)) * XL, Y0 + v * ys, z); sums[k] += animOn ? v * (1 - st.ext) : v; ghost[k] += v;
       }
       pos.needsUpdate = true;
       l.visible = st.show > 0.01; l.material.opacity = 0.9 * st.show;

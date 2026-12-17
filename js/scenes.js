@@ -28,9 +28,9 @@ export const SCENES = [
     desc: 'Una masa que vibra en horizontal y vertical: cómo se relacionan ambas direcciones en fase, amplitud, magnitud medida y envolvente.',
   },
   {
-    id: 'espectro', module: 'fund', order: 2, status: 'ok', icon: '📊', minutes: 30, lessons: 5,
+    id: 'espectro', module: 'fund', order: 2, status: 'ok', icon: '📊', minutes: 35, lessons: 6,
     title: 'De la señal al espectro',
-    concepts: ['Tiempo vs frecuencia', 'Resolución Δf', 'Ventanas y fuga', 'Aliasing', 'Pico / pico-pico / RMS'],
+    concepts: ['Descomposición de Fourier', 'Tiempo vs frecuencia', 'Resolución Δf', 'Ventanas y fuga', 'Aliasing', 'Pico / pico-pico / RMS'],
     desc: 'Cómo funciona la FFT de un analizador y cómo configurarlo para no engañarse.',
   },
   {

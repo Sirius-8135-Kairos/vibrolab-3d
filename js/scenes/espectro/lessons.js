@@ -6,15 +6,32 @@ const f2 = (v) => v.toFixed(2);
 
 export const LESSONS = [
   {
-    id: 'domains', title: '1 · Tiempo y frecuencia: dos vistas de la misma señal', preset: 'basic',
+    id: 'fourier', title: '1 · Descomposición de Fourier (animación)', preset: 'basic', decomp: true,
+    introEnter: (a) => a.stage('signal'),
+    intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Ver, paso a paso, cómo una vibración compleja se <b>descompone</b> en senoides (dominio de la frecuencia) y cómo esas senoides se <b>recomponen</b> en la señal original (dominio del tiempo).</div>
+      <p>En la escena ves de frente la <b>forma de onda</b> que mide el sensor (amarilla), como en un osciloscopio. Parece complicada: ¿qué frecuencias contiene? Avanza con <b>Siguiente</b> a tu ritmo.</p>`,
+    steps: [
+      { enter: (a) => a.stage('overlay'), target: '#viewport', text: (a) => `La señal amarilla es en realidad la <b>suma punto a punto</b> de ${tv(a.decompN() + ' senoides')} superpuestas (las líneas de colores que acaban de aparecer sobre ella). Cada una tiene su propia <b>frecuencia</b>, <b>amplitud</b> y <b>fase</b>.<br><br>Mira cómo, en cada instante, las alturas de las tres líneas de color sumadas dan la altura de la amarilla.` },
+      ...[0, 1, 2].map((k) => ({
+        enter: (a) => a.stage('extract', k + 1), target: '#viewport',
+        text: (a) => { const c = a.decompComp(k); if (!c) return 'No hay más componentes.'; const left = a.decompN() - k - 1;
+          return `<b>Separamos la ${['primera', 'segunda', 'tercera'][k]} senoide</b>: ${tv(c.f + ' Hz')}, amplitud ${tv(c.a.toFixed(2))}. Viaja por el eje de <b>frecuencia</b> hasta su posición y deja una <b>barra</b> con su amplitud.<br><br>
+            La línea amarilla ahora muestra lo que <b>queda</b> de la señal (la original sigue en gris como referencia). ${left > 0 ? `Quedan ${tv(left)} componente(s) dentro.` : '¡Ya no queda nada: la amarilla es una línea plana!'}`; },
+      })),
+      { enter: (a) => a.stage('spectrum'), target: '#viewport', text: `Giramos la cámara para mirar desde el costado: cada senoide se ve ahora como una <b>barra</b> en su frecuencia, con altura igual a su amplitud. Esto es el <b>espectro</b>: la misma vibración en el <b>dominio de la frecuencia</b>. Es lo que calcula la <b>FFT</b> del analizador (compáralo con el gráfico de espectro de abajo).` },
+      { enter: (a) => a.stage('recompose'), target: '#viewport', text: `Ahora el camino inverso, la <b>recomposición</b>: las senoides vuelven una a una al plano del tiempo y la línea amarilla se va <b>reconstruyendo</b> al sumarlas. Las barras del espectro se vacían a medida que cada componente regresa.` },
+      { enter: (a) => a.stage('time'), target: '#viewport', text: `Volvemos a la vista de tiempo: la señal reconstruida (amarilla) coincide exactamente con la original (gris). No se perdió información: <b>tiempo y frecuencia son dos representaciones de la misma vibración</b>. Pasar del espectro a la señal es la <b>transformada inversa</b>.<br><br>Puedes usar <b>◀ Anterior</b> para repetir cualquier etapa.` },
+      S.quiz('Según la animación, ¿qué muestra el espectro?', ['Una foto de la señal en un instante', 'Las senoides (frecuencia y amplitud) que, sumadas, forman la señal en el tiempo', 'Solo el ruido de la medición'], 1,
+        'Correcto. Fourier demostró que una señal periódica es una suma de senoides. El espectro dice cuáles son y cuánto pesa cada una; por eso cada falla de máquina (1X, 2X, BPFO…) aparece como una línea en su frecuencia característica.'),
+    ],
+    conclusionEnter: (a) => a.stage('time'),
+    conclusion: { title: '✅ Descomposición y recomposición', rows: [['Descomponer', 'Señal en el tiempo → suma de senoides → espectro (FFT)'], ['Recomponer', 'Sumar las senoides → señal original (FFT inversa)'], ['Clave', 'Tiempo y frecuencia contienen la misma información'], ['Repetir', 'Botón 🎬 Descomposición de Fourier en la escena']] },
+  },
+  {
+    id: 'domains', title: '2 · Tiempo y frecuencia: dos vistas de la misma señal', preset: 'basic',
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Entender qué es un espectro: la misma vibración vista "de lado".</div>
       <p>El sensor solo ve la <b>suma</b> (línea amarilla del plano frontal). Pero esa suma está formada por varias senoides de distinta frecuencia, ordenadas a lo largo del eje de <b>frecuencia</b>.</p>`,
     steps: [
-      S.when((a) => a.decompDone(), (a) => a.decompRunning()
-        ? '🎬 Observa la animación: la señal compleja se separa, una a una, en las senoides que la forman. Sigue los subtítulos de la escena.'
-        : '👉 Pulsa <b>▶ Animar descomposición</b> (abajo a la derecha de la escena 3D) y mira cómo la señal compleja se separa en sus senoides.', '#btnDecomp'),
-      S.quiz('Según la animación, la forma de onda que mide el sensor es…', ['Una sola senoide deformada', 'La suma de varias senoides de distinta frecuencia, amplitud y fase', 'Ruido aleatorio'], 1,
-        'Correcto. Fourier demostró que cualquier señal periódica puede escribirse como una suma de senoides. La FFT hace exactamente esta descomposición y muestra cada senoide como una línea del espectro.'),
       S.when((a) => a.view === 'time', '👉 Pulsa <b>⟷ Vista tiempo</b> (abajo a la derecha de la escena 3D): verás la señal como la ve un osciloscopio.', '.viewBtns [data-v="time"]'),
       S.info('Desde el frente, todas las senoides se superponen y la suma (amarilla) parece compleja: es la <b>forma de onda</b>. Es difícil saber qué frecuencias contiene.', '#viewport'),
       S.when((a) => a.view === 'freq', '👉 Ahora pulsa <b>⟂ Vista frecuencia</b>: miramos el mismo cubo desde el costado.', '.viewBtns [data-v="freq"]'),
@@ -28,7 +45,7 @@ export const LESSONS = [
     conclusion: { title: '✅ Dos vistas', rows: [['Forma de onda', 'Amplitud vs tiempo: lo que mide el sensor'], ['Espectro', 'Amplitud vs frecuencia: la señal descompuesta (FFT)'], ['Clave', 'Son la misma información vista desde dos ejes distintos']] },
   },
   {
-    id: 'resolution', title: '2 · Resolución: ¿son uno o dos picos?', preset: 'lf2',
+    id: 'resolution', title: '3 · Resolución: ¿son uno o dos picos?', preset: 'lf2',
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Un motor de 4 polos gira a 1780 RPM: su 4X = 118.67 Hz está muy cerca de 2×LF = 120 Hz (falla eléctrica). ¿Puede el analizador separarlos?</div>`,
     steps: [
       S.info((a) => `Con ${tv(a.an.lines + ' líneas')} y F<sub>max</sub> = ${a.an.fmax} Hz, la resolución es Δf = ${tv(f2(a.par().df) + ' Hz')}. Mira el espectro cerca de 120 Hz (puedes pasar el ratón por encima).`, '#cvSpec'),
@@ -44,7 +61,7 @@ export const LESSONS = [
     conclusion: { title: '✅ Resolución', rows: [['Δf', 'F<sub>max</sub> / líneas = 1 / T'], ['Más resolución', 'Más líneas o menor F<sub>max</sub>'], ['Costo', 'Más tiempo de adquisición (la máquina debe estar estable)'], ['Práctica', '2×LF vs 4X, bandas laterales de polos, batidos: requieren alta resolución']] },
   },
   {
-    id: 'leakage', title: '3 · Fuga espectral y ventanas', preset: 'leak',
+    id: 'leakage', title: '4 · Fuga espectral y ventanas', preset: 'leak',
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Entender por qué un mismo pico puede leerse con amplitud distinta según la ventana.</div>
       <p>La componente es de <b>101.25 Hz</b> y amplitud <b>1.00 mm/s pico</b>. No coincide exactamente con ninguna línea del analizador.</p>`,
     steps: [
@@ -60,7 +77,7 @@ export const LESSONS = [
     conclusion: { title: '✅ Ventanas', rows: [['Rectangular', 'Fuga máxima; solo para transitorios completos'], ['Hanning', 'Uso general en máquinas; error de amplitud ≤ 15 %'], ['Flat-top', 'Amplitud exacta (±1 %); picos anchos']] },
   },
   {
-    id: 'aliasing', title: '4 · Aliasing: frecuencias fantasma', preset: 'alias',
+    id: 'aliasing', title: '5 · Aliasing: frecuencias fantasma', preset: 'alias',
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Ver qué pasa si la señal contiene frecuencias mayores que la mitad de la frecuencia de muestreo.</div>
       <p>La señal tiene una componente de <b>30 Hz</b> y otra de <b>230 Hz</b>. El analizador está en F<sub>max</sub> = 100 Hz (F<sub>s</sub> = 256 Hz, Nyquist = 128 Hz).</p>`,
     steps: [
@@ -76,7 +93,7 @@ export const LESSONS = [
     conclusion: { title: '✅ Aliasing', rows: [['Nyquist', 'Solo se representan bien frecuencias &lt; F<sub>s</sub>/2'], ['Alias', 'Una f &gt; F<sub>s</sub>/2 aparece en |f − k·F<sub>s</sub>|'], ['Protección', 'Filtro anti-aliasing + F<sub>s</sub> = 2.56·F<sub>max</sub>']] },
   },
   {
-    id: 'units', title: '5 · Unidades, ruido y promedios', preset: 'noise',
+    id: 'units', title: '6 · Unidades, ruido y promedios', preset: 'noise',
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Leer bien la amplitud (pico, pico-pico, RMS) y limpiar el espectro de ruido.</div>
       <p>La señal: una senoide de <b>1.00 mm/s pico</b> a 50 Hz más bastante ruido aleatorio.</p>`,
     steps: [

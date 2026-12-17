@@ -17,8 +17,6 @@
   .presets .btn { font-size: 11.5px; padding: 5px 4px; }
   .anl label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 5px 0; }
   .anl select { width: 130px; }
-  #decompCap { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 6; max-width: 70%; text-align: center;
-    background: rgba(12, 18, 26, .92); border: 1px solid #5b48a8; border-radius: 8px; padding: 8px 14px; font-size: 14px; line-height: 1.45; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -57,9 +55,8 @@
       <div class="vpOverlay" style="left:8px;top:8px">
         <b style="color:#ffd54f">━</b> suma (lo que mide el sensor) · senoides componentes en el eje de frecuencia · barras = espectro
       </div>
-      <div id="decompCap" class="hidden"></div>
       <div class="viewBtns">
-        <button class="btn primary" id="btnDecomp">▶ Animar descomposición</button>
+        <button class="btn primary" id="btnDecomp">🎬 Descomposición de Fourier</button>
         <button class="btn" data-v="time">⟷ Vista tiempo</button>
         <button class="btn" data-v="freq">⟂ Vista frecuencia</button>
         <button class="btn" data-v="iso">◇ Vista 3D</button>

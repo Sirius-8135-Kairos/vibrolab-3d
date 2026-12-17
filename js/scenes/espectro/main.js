@@ -59,17 +59,23 @@ $('noise').oninput = (e) => { sig.noise = +e.target.value; $('noiseOut').textCon
 $('impOn').onchange = (e) => { sig.imp.on = e.target.checked; changed(); };
 $('impRate').oninput = (e) => { sig.imp.rate = +e.target.value; $('impOut').textContent = `${sig.imp.rate} Hz`; changed(); };
 for (const id of ['showWin', 'showTrue', 'showTrueF', 'logY']) $(id).onchange = draw;
-document.querySelectorAll('.viewBtns button[data-v]').forEach((b) => (b.onclick = () => { if (cube.anim) stopDecomp(); cube.setView(b.dataset.v); }));
-// animación de descomposición
-cube.onCaption = (html) => { const c = $('decompCap'); c.innerHTML = html; c.classList.toggle('hidden', !html); };
-function stopDecomp() { cube.stopDecomp(); $('btnDecomp').textContent = '▶ Animar descomposición'; }
-$('btnDecomp').onclick = () => {
-  if (cube.anim) { stopDecomp(); return; }
-  const order = sig.comps.map((c, i) => ({ c, i })).filter(({ c }) => c.on && c.a > 0 && c.f > 0).sort((a, b) => a.c.f - b.c.f).map(({ i }) => i);
-  if (!order.length) return;
-  cube.startDecomp(order); $('btnDecomp').textContent = '⏹ Detener animación';
+document.querySelectorAll('.viewBtns button[data-v]').forEach((b) => (b.onclick = () => cube.setView(b.dataset.v)));
+
+// ---------------------------------------------------------------- etapas de la lección "Descomposición de Fourier"
+const decompOrder = () => sig.comps.map((c, i) => ({ c, i })).filter(({ c }) => c.on && c.a > 0 && c.f > 0).sort((a, b) => a.c.f - b.c.f).map(({ i }) => i);
+const STAGES = {
+  signal: [() => ({ show: 0, ext: 0, bar: 0 }), 'time'],                                       // solo la señal compleja
+  overlay: [(k) => ({ show: 1, ext: 0, bar: 0, delay: k * 0.6 }), 'time'],                       // aparecen las senoides sobre ella
+  extract: (n) => [(k) => (k < n ? { show: 1, ext: 1, bar: 1, dur: 2.2 } : { show: 1, ext: 0, bar: 0 }), 'iso'],   // se separan las n primeras
+  spectrum: [() => ({ show: 1, ext: 1, bar: 1 }), 'freq'],                                       // vista de frecuencia
+  recompose: [(k) => ({ show: 1, ext: 0, bar: 0, delay: k * 1.6, dur: 2.2 }), 'iso'],            // vuelven una a una al tiempo
+  time: [() => ({ show: 0, ext: 0, bar: 0, dur: 1.4 }), 'time'],                                 // queda solo la señal reconstruida
 };
-setInterval(() => { if (!cube.anim && $('btnDecomp').textContent.startsWith('⏹')) $('btnDecomp').textContent = '▶ Animar descomposición'; }, 300);
+function stage(name, n) {
+  if (!cube.dec) cube.beginDecomp(decompOrder());
+  const [targets, view] = name === 'extract' ? STAGES.extract(n) : STAGES[name];
+  cube.setStage(targets, view);
+}
 
 // ------------------------------------------------------------------ cálculo
 let res = null, hoverX = null, dirty = true;
@@ -163,16 +169,21 @@ function loop(now) {
 
 // ------------------------------------------------------------------ lecciones
 const app = {
-  get view() { return cube.view; }, decompDone: () => cube.animDone, decompRunning: () => !!cube.anim, get comps() { return sig.comps; }, an, par, onComps,
+  get view() { return cube.view; }, stage, decompComp: (k) => sig.comps[decompOrder()[k]], decompN: () => decompOrder().length, get comps() { return sig.comps; }, an, par, onComps,
   peakRead: () => { const c = onComps()[0]; return c ? readAt(apparent(c.f)) : 0; },
   unitName: () => A.unitName(an.units), alias: (f) => A.aliasOf(f, par().Fs),
-  startLesson(L) { stopDecomp(); cube.animDone = false; loadPreset(L.preset); cube.setView('iso'); },
+  startLesson(L) {
+    cube.endDecomp(); loadPreset(L.preset);
+    if (L.decomp) cube.beginDecomp(decompOrder()); else cube.setView('iso');
+  },
+  exitGuide() { cube.endDecomp(); cube.setView('iso'); },
 };
 const guide = new Guide(app, LESSONS, {
   scene: 'espectro', container: $('viewport'), title: 'Lecciones · de la señal al espectro',
-  intro: 'Cinco lecciones sobre cómo un analizador convierte la señal en espectro, y cómo configurarlo correctamente.',
+  intro: 'Seis lecciones: la descomposición de Fourier animada, y cómo un analizador convierte la señal en espectro y cómo configurarlo correctamente.',
 });
 $('btnGuide').onclick = () => guide.openMenu();
+$('btnDecomp').onclick = () => guide.start(0);   // abre la lección animada de Fourier
 markVisited('espectro');
 
 loadPreset('basic');

@@ -108,7 +108,7 @@ export class Guide {
     this.app.startLesson?.(L);
     this.card.classList.remove('hidden', 'min');
     this.steps = [];
-    if (L.intro) this.steps.push({ text: L.intro });
+    if (L.intro) this.steps.push({ text: L.intro, enter: L.introEnter });
     this.steps.push(...L.steps);
     this.steps.push({ conclusion: true });
     this.go(0);
@@ -120,6 +120,7 @@ export class Guide {
     const st = this.steps[this.idx];
     this.passed = !st.check && !st.quiz;
     this.answered = false;
+    (st.enter || (st.conclusion ? this.lesson.conclusionEnter : null))?.(this.app);   // acción al entrar (p. ej. una etapa de animación)
     const c = this.card;
     c.querySelector('.gtitle').textContent = this.lesson.title;
     c.querySelector('.gprog div').style.width = `${((this.idx + 1) / this.steps.length) * 100}%`;
