@@ -34,6 +34,12 @@ export const SCENES = [
     desc: 'Cómo funciona la FFT de un analizador y cómo configurarlo para no engañarse.',
   },
   {
+    id: 'montaje', module: 'fund', order: 2.5, status: 'ok', icon: '🧲', minutes: 25, lessons: 3,
+    title: 'Montaje y ubicación del sensor',
+    concepts: ['Resonancia de montaje', 'Perno / adhesivo / imán / mano', 'Rango útil', 'Zona de carga', 'Camino de transmisión'],
+    desc: 'Cómo la fijación del acelerómetro y el punto de medición cambian lo que ve el analizador, sobre todo en alta frecuencia.',
+  },
+  {
     id: 'balanceo', module: 'corr', order: 3, status: 'ok', icon: '⚖️', minutes: 30, lessons: 2,
     title: 'Balanceo en sitio',
     concepts: ['Método de masa de prueba', 'Coeficiente de influencia', 'Diagrama polar', 'Tolerancia ISO 21940'],

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Montaje y ubicación del sensor</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 0.9fr 1.35fr 1fr; }
+  .mlist button { display: block; width: 100%; text-align: left; margin: 3px 0; padding: 6px 8px; font-size: 12px; }
+  .mlist button.on { background: var(--acc); color: #04121c; font-weight: 600; }
+  .mlist button:disabled { opacity: .45; cursor: not-allowed; }
+  table.cmp td.err { font-weight: 700; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Fundamentos · Montaje y ubicación del sensor</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Método de montaje</h3>
+      <div class="mlist" id="mountList"></div>
+      <p class="note" id="mountNote"></p>
+      <label class="chk"><input type="checkbox" id="dirty" /> Superficie pintada, oxidada o curva</label>
+    </section>
+    <section>
+      <h3>Punto de medición</h3>
+      <div class="mlist" id="pointList"></div>
+      <p class="hint">También puedes hacer clic en los puntos amarillos del motor.</p>
+    </section>
+    <section>
+      <div class="formula">Motor de 4 polos a <b>1780 RPM</b> (1X = 29.7 Hz).<br>Rodamiento lado acople con un defecto en la pista exterior: impactos a <b>BPFO = 106 Hz</b> que excitan resonancias en ≈ <b>4.5 kHz</b> y ≈ <b>9 kHz</b>.</div>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div><div id="vpNote">Máquina en marcha. El sensor se dibuja con el método de montaje elegido.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Respuesta del montaje</span><span class="note">|H| = salida / vibración real</span></div><canvas id="cvMount"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Espectro de aceleración</span>
+        <div class="tools"><select id="fmax"><option value="1000">0–1 kHz</option><option value="5000">0–5 kHz</option><option value="20000" selected>0–20 kHz</option></select>
+          <label class="chk"><input type="checkbox" id="showTrue" checked />Real</label><label class="chk"><input type="checkbox" id="logY" checked />Log</label></div></div>
+        <canvas id="cvSpec"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Forma de onda (aceleración)</span></div><canvas id="cvWave"></canvas></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Montaje</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Resonancia del montaje</div><div class="tv" id="tFr"></div></div>
+        <div class="tile"><div class="tl">Rango útil (±10 %)</div><div class="tv" id="tUse"></div></div>
+      </div>
+    </section>
+    <section>
+      <h3>Medido vs real (en 1H con perno)</h3>
+      <table class="runs cmp" id="cmpTable"></table>
+      <p class="note">"Real" es la vibración del alojamiento del rodamiento en dirección horizontal, medida idealmente.</p>
+    </section>
+    <section id="infoPanel"><h3>Teoría</h3><div id="info">
+      <p>El acelerómetro y su fijación forman un sistema <b>masa-resorte</b>: la masa es el sensor y el resorte, la unión con la máquina. Tiene su propia <b>frecuencia de resonancia de montaje</b> f<sub>r</sub>.</p>
+      <ul>
+        <li>Por debajo de ≈ f<sub>r</sub>/3 el sensor sigue fielmente a la superficie (error &lt; 10 %).</li>
+        <li>Cerca de f<sub>r</sub> amplifica: aparecen <b>picos falsos</b>.</li>
+        <li>Por encima de f<sub>r</sub> atenúa: la información de alta frecuencia (rodamientos, engranajes) <b>se pierde</b>.</li>
+        <li>Medir lo más cerca posible del rodamiento, en la zona de carga, sobre metal macizo y con el camino de transmisión más corto. Evitar cubiertas y chapas delgadas.</li>
+      </ul></div></section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/montaje/main.js"></script>
+</body>
+</html>
