@@ -59,7 +59,17 @@ $('noise').oninput = (e) => { sig.noise = +e.target.value; $('noiseOut').textCon
 $('impOn').onchange = (e) => { sig.imp.on = e.target.checked; changed(); };
 $('impRate').oninput = (e) => { sig.imp.rate = +e.target.value; $('impOut').textContent = `${sig.imp.rate} Hz`; changed(); };
 for (const id of ['showWin', 'showTrue', 'showTrueF', 'logY']) $(id).onchange = draw;
-document.querySelectorAll('.viewBtns button').forEach((b) => (b.onclick = () => cube.setView(b.dataset.v)));
+document.querySelectorAll('.viewBtns button[data-v]').forEach((b) => (b.onclick = () => { if (cube.anim) stopDecomp(); cube.setView(b.dataset.v); }));
+// animación de descomposición
+cube.onCaption = (html) => { const c = $('decompCap'); c.innerHTML = html; c.classList.toggle('hidden', !html); };
+function stopDecomp() { cube.stopDecomp(); $('btnDecomp').textContent = '▶ Animar descomposición'; }
+$('btnDecomp').onclick = () => {
+  if (cube.anim) { stopDecomp(); return; }
+  const order = sig.comps.map((c, i) => ({ c, i })).filter(({ c }) => c.on && c.a > 0 && c.f > 0).sort((a, b) => a.c.f - b.c.f).map(({ i }) => i);
+  if (!order.length) return;
+  cube.startDecomp(order); $('btnDecomp').textContent = '⏹ Detener animación';
+};
+setInterval(() => { if (!cube.anim && $('btnDecomp').textContent.startsWith('⏹')) $('btnDecomp').textContent = '▶ Animar descomposición'; }, 300);
 
 // ------------------------------------------------------------------ cálculo
 let res = null, hoverX = null, dirty = true;
@@ -153,10 +163,10 @@ function loop(now) {
 
 // ------------------------------------------------------------------ lecciones
 const app = {
-  get view() { return cube.view; }, get comps() { return sig.comps; }, an, par, onComps,
+  get view() { return cube.view; }, decompDone: () => cube.animDone, decompRunning: () => !!cube.anim, get comps() { return sig.comps; }, an, par, onComps,
   peakRead: () => { const c = onComps()[0]; return c ? readAt(apparent(c.f)) : 0; },
   unitName: () => A.unitName(an.units), alias: (f) => A.aliasOf(f, par().Fs),
-  startLesson(L) { loadPreset(L.preset); cube.setView('iso'); },
+  startLesson(L) { stopDecomp(); cube.animDone = false; loadPreset(L.preset); cube.setView('iso'); },
 };
 const guide = new Guide(app, LESSONS, {
   scene: 'espectro', container: $('viewport'), title: 'Lecciones · de la señal al espectro',

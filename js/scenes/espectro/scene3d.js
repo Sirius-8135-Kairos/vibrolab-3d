@@ -48,9 +48,11 @@ export class SpectrumCube {
     addMesh(new THREE.BoxGeometry(XL + 1.2, 0.12, ZL + 1.0), std('#1b2430', 0.3, 0.8), sc, [XL / 2, 0.06, ZL / 2]);
 
     this.sumLine = line('#ffd54f', NP); sc.add(this.sumLine);
+    this.ghostLine = line('#8fa3b5', NP, 0.35); this.ghostLine.visible = false; sc.add(this.ghostLine);   // señal original (animación)
+    this.anim = null; this.animDone = false; this.onCaption = null;
     this.comps = []; this.bars = []; this.tags = [];
     for (let i = 0; i < 5; i++) {
-      const l = line(COLORS[i], NP, 0.9); sc.add(l); this.comps.push(l);
+      const l = line(COLORS[i], NP, 0.9); l.material.transparent = true; sc.add(l); this.comps.push(l);
       const b = addMesh(new THREE.BoxGeometry(0.05, 1, 0.05), std(COLORS[i], 0.2, 0.4, { emissive: COLORS[i], emissiveIntensity: 0.35 }), sc, [0, 0, 0], false);
       this.bars.push(b);
       const t = label('', 'flabel'); t.element.style.background = 'rgba(10,14,20,.8)'; t.element.style.color = COLORS[i]; sc.add(t); this.tags.push(t);
@@ -70,24 +72,71 @@ export class SpectrumCube {
     this.stage.flyTo(V.pos, V.target);
   }
 
+  /** Animación de descomposición: la señal compleja se separa en sus senoides, una por una.
+   *  order: índices de las componentes activas (de menor a mayor frecuencia). */
+  startDecomp(order) {
+    this.anim = { t: 0, order, last: performance.now(), phase: '', T0: 3, D: 3.4 };
+    this.animDone = false;
+    this.setView('time');
+  }
+  stopDecomp() { this.anim = null; this.ghostLine.visible = false; this.caption(''); }
+  caption(html) { if (this.onCaption) this.onCaption(html); }
+
+  /** progreso de la animación para la componente i: { show (0..1), ext (0..1 extraída), bar (0..1) } */
+  animState(i) {
+    const A = this.anim; if (!A) return { show: 1, ext: 1, bar: 1 };
+    const k = A.order.indexOf(i); if (k < 0) return { show: 0, ext: 0, bar: 0 };
+    const t = A.t - A.T0 - k * A.D, ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
+    return { show: ease(t / 0.9), ext: ease((t - 0.9) / 1.3), bar: ease((t - 2.2) / 1.0) };
+  }
+
+  stepAnim(sig) {
+    const A = this.anim, now = performance.now(); A.t += Math.min(0.1, (now - A.last) / 1000); A.last = now;
+    const n = A.order.length, tEnd = A.T0 + n * A.D;
+    let phase, html;
+    if (A.t < A.T0) { phase = 'intro'; html = '<b>1 ·</b> Esta es la señal que mide el sensor (amarilla): una <b>forma de onda compleja</b>. ¿Qué frecuencias contiene?'; }
+    else if (A.t < tEnd) {
+      const k = Math.floor((A.t - A.T0) / A.D), c = sig.comps[A.order[k]], tt = (A.t - A.T0) % A.D;
+      phase = 'comp' + k;
+      const fTxt = `<b style="color:${COLORS[A.order[k]]}">${c.f.toFixed(c.f < 10 ? 2 : 1)} Hz</b>`;
+      html = tt < 0.9 ? `<b>${k + 2} ·</b> Dentro de ella hay una senoide de ${fTxt} y amplitud ${c.a.toFixed(2)}…`
+        : tt < 2.2 ? `<b>${k + 2} ·</b> …la separamos y la llevamos a su lugar en el eje de <b>frecuencia</b>. La señal restante (amarilla) se simplifica.`
+        : `<b>${k + 2} ·</b> Su amplitud queda como una <b>barra</b> en ${fTxt}: una línea del espectro.`;
+    } else if (A.t < tEnd + 3) { phase = 'residual'; html = `<b>${n + 2} ·</b> Lo que queda es ≈ 0: la forma de onda era <b>exactamente la suma</b> de estas ${n} senoides.`; }
+    else if (A.t < tEnd + 7) { phase = 'freq'; html = `<b>${n + 3} ·</b> Vista desde el costado: cada senoide es una barra. Eso es el <b>espectro</b> que calcula la FFT.`; }
+    else { this.anim = null; this.animDone = true; this.ghostLine.visible = false; this.caption(''); return; }
+    if (phase !== A.phase) {
+      if (phase === 'comp0') this.setView('iso');
+      if (phase === 'freq') this.setView('freq');
+      A.phase = phase;
+    }
+    this.caption(html);
+  }
+
   /** sig: señal; fScale: Hz a lo largo de ZL; Tview: segundos a lo largo de XL; tau: tiempo animado */
   update(sig, fScale, Tview, tau, ampMax) {
     const ys = YS / Math.max(ampMax, 1e-6);
     const zf = (f) => Math.min(ZL, (f / fScale) * ZL);
     const sum = this.sumLine.geometry.attributes.position;
-    const sums = new Float32Array(NP);
+    const sums = new Float32Array(NP), ghost = new Float32Array(NP);
+    if (this.anim) this.stepAnim(sig);
+    const animOn = !!this.anim;
+    this.ghostLine.visible = animOn;
     sig.comps.forEach((c, i) => {
       const l = this.comps[i], b = this.bars[i], tg = this.tags[i], lk = this.links[i];
-      const vis = c.on && c.f > 0;
+      const vis = c.on && c.f > 0, st = this.animState(i);
       l.visible = b.visible = tg.visible = lk.visible = vis;
       if (!vis) return;
-      const pos = l.geometry.attributes.position, z = zf(c.f), w = 2 * Math.PI * c.f, ph = (c.ph * Math.PI) / 180;
+      // durante la animación la senoide nace sobre la señal (z ≈ 0) y viaja a su frecuencia
+      const pos = l.geometry.attributes.position, z = 0.02 + (zf(c.f) - 0.02) * st.ext, w = 2 * Math.PI * c.f, ph = (c.ph * Math.PI) / 180;
       for (let k = 0; k < NP; k++) {
         const t = tau + (k / (NP - 1)) * Tview, v = c.a * Math.sin(w * t + ph);
-        pos.setXYZ(k, (k / (NP - 1)) * XL, Y0 + v * ys, z); sums[k] += v;
+        pos.setXYZ(k, (k / (NP - 1)) * XL, Y0 + v * ys, z); sums[k] += v * (1 - st.ext); ghost[k] += v;
       }
       pos.needsUpdate = true;
-      const h = Math.max(0.01, c.a * ys);
+      l.visible = st.show > 0.01; l.material.opacity = 0.9 * st.show;
+      b.visible = tg.visible = st.bar > 0.01; lk.visible = st.bar > 0.01;
+      const h = Math.max(0.01, c.a * ys * st.bar);
       b.scale.y = h; b.position.set(XL, Y0 + h / 2, z);
       tg.position.set(XL + 0.05, Y0 + h + 0.12, z); tg.element.textContent = `${c.f.toFixed(c.f < 10 ? 2 : 1)} Hz`;
       const lp = lk.geometry.attributes.position; lp.setXYZ(0, XL, Y0 + pos.getY(NP - 1) - Y0, z); lp.setXYZ(1, XL, Y0 + h, z);
@@ -95,6 +144,11 @@ export class SpectrumCube {
     });
     for (let k = 0; k < NP; k++) sum.setXYZ(k, (k / (NP - 1)) * XL, Y0 + sums[k] * ys, -0.02);
     sum.needsUpdate = true;
+    if (animOn) {
+      const gp = this.ghostLine.geometry.attributes.position;
+      for (let k = 0; k < NP; k++) gp.setXYZ(k, (k / (NP - 1)) * XL, Y0 + ghost[k] * ys, -0.04);
+      gp.needsUpdate = true;
+    }
     this.fLabels.forEach((l, i) => (l.element.textContent = `${((i / 4) * fScale).toFixed(0)} Hz`));
     this.stage.render();
   }

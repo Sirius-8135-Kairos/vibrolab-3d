@@ -10,6 +10,11 @@ export const LESSONS = [
     intro: `<div class="gsym">🎯 <b>Objetivo</b><br>Entender qué es un espectro: la misma vibración vista "de lado".</div>
       <p>El sensor solo ve la <b>suma</b> (línea amarilla del plano frontal). Pero esa suma está formada por varias senoides de distinta frecuencia, ordenadas a lo largo del eje de <b>frecuencia</b>.</p>`,
     steps: [
+      S.when((a) => a.decompDone(), (a) => a.decompRunning()
+        ? '🎬 Observa la animación: la señal compleja se separa, una a una, en las senoides que la forman. Sigue los subtítulos de la escena.'
+        : '👉 Pulsa <b>▶ Animar descomposición</b> (abajo a la derecha de la escena 3D) y mira cómo la señal compleja se separa en sus senoides.', '#btnDecomp'),
+      S.quiz('Según la animación, la forma de onda que mide el sensor es…', ['Una sola senoide deformada', 'La suma de varias senoides de distinta frecuencia, amplitud y fase', 'Ruido aleatorio'], 1,
+        'Correcto. Fourier demostró que cualquier señal periódica puede escribirse como una suma de senoides. La FFT hace exactamente esta descomposición y muestra cada senoide como una línea del espectro.'),
       S.when((a) => a.view === 'time', '👉 Pulsa <b>⟷ Vista tiempo</b> (abajo a la derecha de la escena 3D): verás la señal como la ve un osciloscopio.', '.viewBtns [data-v="time"]'),
       S.info('Desde el frente, todas las senoides se superponen y la suma (amarilla) parece compleja: es la <b>forma de onda</b>. Es difícil saber qué frecuencias contiene.', '#viewport'),
       S.when((a) => a.view === 'freq', '👉 Ahora pulsa <b>⟂ Vista frecuencia</b>: miramos el mismo cubo desde el costado.', '.viewBtns [data-v="freq"]'),
