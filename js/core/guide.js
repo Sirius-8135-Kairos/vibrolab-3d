@@ -216,11 +216,18 @@ export class Guide {
     if (!this.lesson || this.card.classList.contains('hidden')) return;
     const st = this.steps[this.idx];
     if (!st.conclusion) this.renderText();
-    if (st.check && !this.passed && st.check(this.app)) {
-      this.passed = true;
+    if (st.check && !this.passed) {
       const fb = this.card.querySelector('.gfeed');
-      fb.className = 'gfeed ok'; fb.innerHTML = '✔ ¡Bien hecho! Pulsa <b>Siguiente</b> para continuar.';
-      this.updateNext();   // no se avanza automáticamente: el estudiante decide cuándo seguir
+      if (st.check(this.app)) {
+        this.passed = true;
+        fb.className = 'gfeed ok'; fb.innerHTML = '✔ ¡Bien hecho! Pulsa <b>Siguiente</b> para continuar.'; delete fb.dataset.auto;
+        this.updateNext();   // no se avanza automáticamente: el estudiante decide cuándo seguir
+      } else {
+        // la escena puede explicar por qué aún no se cumple (p. ej. "estabilizando… 3 s")
+        const msg = this.app.stepStatus?.();
+        if (msg) { fb.className = 'gfeed hint'; fb.innerHTML = msg; fb.dataset.auto = '1'; }
+        else if (fb.dataset.auto) { fb.className = 'gfeed'; fb.innerHTML = ''; delete fb.dataset.auto; }
+      }
     }
     this.highlight();
   }

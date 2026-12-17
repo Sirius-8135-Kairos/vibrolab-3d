@@ -30,7 +30,7 @@ export class Oscillator {
   constructor() { this.x = 0; this.v = 0; this.theta = 0; this.w = 0; this.t = 0; }
   step(p, wTarget, dt) {
     const n = Math.max(1, Math.ceil(dt / 0.0004)), h = dt / n;
-    const c = cdamp(p), acc = 6; // rampa de velocidad del excitador [rad/s²]
+    const c = cdamp(p), acc = 12; // rampa de velocidad del excitador [rad/s²]
     for (let i = 0; i < n; i++) {
       const dw = wTarget - this.w;
       this.w += Math.sign(dw) * Math.min(Math.abs(dw), acc * h);

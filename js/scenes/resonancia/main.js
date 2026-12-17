@@ -77,7 +77,14 @@ function ampMeas() {
   return mx > mn ? (mx - mn) / 2 : 0;
 }
 const phaseDeg = () => (M.frf(r(), p.z).phi * 180) / Math.PI;
-const settleTime = () => Math.min(8, 3 / (p.z * M.wn(p)));
+// tiempo para que el transitorio decaiga a ≈ 8 % (e^−2.5), con un máximo de 6 s
+const settleTime = () => Math.min(6, 2.5 / (p.z * M.wn(p)));
+let waitInfo = null;   // última razón por la que settled() fue falso (para informar al estudiante)
+function settledNow() {
+  const ramp = Math.abs(osc.w - 2 * Math.PI * p.fTarget) >= 0.01, remaining = settleTime() - (osc.t - lastChange);
+  waitInfo = { at: performance.now(), ramp, remaining };
+  return !ramp && remaining <= 0;
+}
 
 function updateReadouts() {
   const fnv = M.fn(p), f = osc.w / (2 * Math.PI), rr = r();
@@ -229,7 +236,13 @@ const app = {
   hitsAfterF: () => calmAt >= fAt && calmAt >= 0,
   qty: () => $('qty').value, envOn: () => $('env').checked, bodeQty: () => $('bodeQty').value, ampOf,
   vPhaseVsF: () => ((90 - phaseDeg()) + 360) % 360 > 180 ? ((90 - phaseDeg()) + 360) % 360 - 360 : ((90 - phaseDeg()) + 360) % 360,
-  settled: () => Math.abs(osc.w - 2 * Math.PI * p.fTarget) < 0.01 && osc.t - lastChange > settleTime() && Math.abs(r() - rT()) < 0.01,
+  settled: settledNow,
+  stepStatus: () => {
+    if (!waitInfo || performance.now() - waitInfo.at > 700) return null;
+    if (waitInfo.ramp) return '⏳ El excitador está cambiando de velocidad…';
+    if (waitInfo.remaining > 0) return `⏳ Frecuencia correcta. Esperando a que la respuesta se estabilice: ${waitInfo.remaining.toFixed(1)} s (no muevas los controles).`;
+    return null;
+  },
   startLesson(L) {
     const s = L.setup || { m: 10, k: 2000, z: 0.05, mode: 'unb', f: 1 };
     for (const [id, v] of [['m', s.m], ['k', s.k], ['z', s.z]]) { $(id).value = v; $(id).dispatchEvent(new Event('input')); }

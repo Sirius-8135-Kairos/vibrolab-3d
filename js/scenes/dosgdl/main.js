@@ -177,11 +177,24 @@ function loop(now) {
 }
 
 // ------------------------------------------------------------------ lecciones
-const settleTime = () => Math.min(9, 3 / (p.z * 2 * Math.PI * M.modes(p)[0].f));
+const settleTime = () => Math.min(6, 2.5 / (p.z * 2 * Math.PI * M.modes(p)[0].f));
+let waitInfo = null;
+function settledNow() {
+  if (p.mode === 'none') return false;
+  const ramp = Math.abs(sim.w - 2 * Math.PI * p.fTarget) >= 0.01, remaining = settleTime() - (sim.t - lastChange);
+  waitInfo = { at: performance.now(), ramp, remaining };
+  return !ramp && remaining <= 0;
+}
 const app = {
   p, sim, hits, qty, modes: () => M.modes(p),
   f: () => sim.w / (2 * Math.PI),
-  settled: () => p.mode !== 'none' && Math.abs(sim.w - 2 * Math.PI * p.fTarget) < 0.01 && sim.t - lastChange > settleTime(),
+  settled: settledNow,
+  stepStatus: () => {
+    if (!waitInfo || performance.now() - waitInfo.at > 700) return null;
+    if (waitInfo.ramp) return '⏳ El excitador está cambiando de velocidad…';
+    if (waitInfo.remaining > 0) return `⏳ Esperando a que la respuesta se estabilice: ${waitInfo.remaining.toFixed(1)} s (no muevas los controles).`;
+    return null;
+  },
   prec: () => { const c = cur(); return M.precession(c.X, c.Y); },
   dphi: () => { const c = cur(); return wrap(deg(M.carg(c.Y) - M.carg(c.X))); },
   amp: (dir, q = 'disp') => { const c = cur(); return M.cabs(M.derived(dir === 'h' ? c.X : c.Y, c.w, q)) * QTY[q].k; },

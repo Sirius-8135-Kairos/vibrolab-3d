@@ -79,7 +79,7 @@ export class Plane2DOF {
     return [0, 0];
   }
   step(p, wTarget, dt) {
-    const n = Math.max(1, Math.ceil(dt / 0.0004)), h = dt / n, { cx, cy } = damp(p), acc = 6;
+    const n = Math.max(1, Math.ceil(dt / 0.0004)), h = dt / n, { cx, cy } = damp(p), acc = 12;
     for (let i = 0; i < n; i++) {
       const dw = wTarget - this.w; this.w += Math.sign(dw) * Math.min(Math.abs(dw), acc * h);
       this.th += this.w * h;
