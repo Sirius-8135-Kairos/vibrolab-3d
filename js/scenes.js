@@ -22,6 +22,12 @@ export const SCENES = [
     desc: 'El modelo de un grado de libertad: por qué las máquinas amplifican la vibración cerca de su frecuencia natural.',
   },
   {
+    id: 'dosgdl', module: 'fund', order: 1.5, status: 'ok', icon: '🔀', minutes: 30, lessons: 4,
+    title: 'Sistema de 2 grados de libertad (H–V)',
+    concepts: ['2 frecuencias naturales', 'Órbita y precesión', 'Fase H–V', 'Desplazamiento / velocidad / aceleración', 'Envolvente y batido'],
+    desc: 'Una masa que vibra en horizontal y vertical: cómo se relacionan ambas direcciones en fase, amplitud, magnitud medida y envolvente.',
+  },
+  {
     id: 'espectro', module: 'fund', order: 2, status: 'ok', icon: '📊', minutes: 30, lessons: 5,
     title: 'De la señal al espectro',
     concepts: ['Tiempo vs frecuencia', 'Resolución Δf', 'Ventanas y fuga', 'Aliasing', 'Pico / pico-pico / RMS'],

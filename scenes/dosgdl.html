@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Sistema de 2 grados de libertad</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 1.25fr 0.75fr 1.1fr; }
+  .stack { display: flex; flex-direction: column; flex: 1; min-height: 0; } .stack canvas { flex: 1; min-height: 0; }
+  .seg button { font-size: 11px; padding: 5px 2px; }
+  table.qty { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  table.qty th { color: var(--mut); font-weight: 500; padding: 3px 2px; text-align: left; border-bottom: 1px solid var(--line); }
+  table.qty td { padding: 4px 2px; border-bottom: 1px solid #1c2733; }
+  table.qty td.h { color: #4fc3f7; } table.qty td.v { color: #81e6a5; }
+  table.qty tr.sel td { background: #172a3d; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Fundamentos · Sistema de 2 grados de libertad (H–V)</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Sistema</h3>
+      <div class="ctl"><div class="row"><span>Masa m</span><output id="mOut"></output></div><input type="range" id="m" min="5" max="30" step="0.5" value="10" /></div>
+      <div class="ctl"><div class="row"><span>Rigidez horizontal k<sub>x</sub></span><output id="kxOut"></output></div><input type="range" id="kx" min="500" max="6000" step="50" value="1500" /></div>
+      <div class="ctl"><div class="row"><span>Rigidez vertical k<sub>y</sub></span><output id="kyOut"></output></div><input type="range" id="ky" min="500" max="6000" step="50" value="3000" /></div>
+      <div class="ctl"><div class="row"><span>Acoplamiento k<sub>xy</sub></span><output id="kxyOut"></output></div><input type="range" id="kxy" min="-1000" max="1000" step="25" value="0" />
+        <small>Resorte diagonal: una fuerza en H produce movimiento en V</small></div>
+      <div class="ctl"><div class="row"><span>Amortiguamiento ζ</span><output id="zOut"></output></div><input type="range" id="z" min="0.01" max="0.3" step="0.005" value="0.04" /></div>
+    </section>
+    <section>
+      <h3>Excitación</h3>
+      <div class="seg" id="modeSeg"><button data-m="unb" class="on">Desbalance</button><button data-m="h">Shaker H</button><button data-m="v">Shaker V</button><button data-m="none">Ninguna</button></div>
+      <p class="note" id="modeNote"></p>
+      <div class="ctl"><div class="row"><span>Frecuencia</span><output id="fOut"></output></div><input type="range" id="f" min="0" max="5" step="0.01" value="1" /></div>
+      <div class="btnrow"><button class="btn" id="btnF1">↦ f = f<sub>n1</sub></button><button class="btn" id="btnF2">↦ f = f<sub>n2</sub></button><button class="btn" id="btnMid">↦ entre ambas</button></div>
+      <div class="btnrow">
+        <button class="btn primary" id="hitH">🔨 Golpe H</button><button class="btn primary" id="hitV">🔨 Golpe V</button>
+        <button class="btn" id="btnCalm">Detener</button>
+      </div>
+    </section>
+    <section>
+      <h3>Vista</h3>
+      <div class="ctl"><div class="row"><span>Amplificación visual</span><output id="gainOut"></output></div><input type="range" id="gain" min="0.5" max="5" step="0.1" value="1.5" /></div>
+      <label class="chk"><input type="checkbox" id="trail" checked /> Estela de la órbita en 3D</label>
+    </section>
+  </aside>
+
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div>
+      <div id="vpNote">Tiempo real. La estela amarilla es la órbita: la trayectoria del centro de la masa.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Señales H y V en el tiempo</span>
+        <div class="tools"><select id="qty"><option value="disp">Desplazamiento</option><option value="vel">Velocidad</option><option value="acc">Aceleración</option></select>
+          <label class="chk"><input type="checkbox" id="env" />Envolvente</label></div></div>
+        <canvas id="cvTime"></canvas></div>
+      <div class="panel"><div class="ptitle"><span id="orbTitle">Órbita</span></div><canvas id="cvOrb"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Respuesta en frecuencia</span><span class="note" id="bodeNote"></span></div>
+        <div class="stack"><canvas id="cvBodeA"></canvas><canvas id="cvBodeP"></canvas></div></div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <section>
+      <h3>Modos naturales</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Modo 1 · f<sub>n1</sub></div><div class="tv" id="tM1"></div></div>
+        <div class="tile"><div class="tl">Modo 2 · f<sub>n2</sub></div><div class="tv" id="tM2"></div></div>
+      </div>
+    </section>
+    <section>
+      <h3>H vs V (estacionario)</h3>
+      <table class="qty" id="qtyTable"></table>
+      <div class="tiles" style="margin-top:8px">
+        <div class="tile"><div class="tl">Desfase V − H</div><div class="tv" id="tDphi"></div></div>
+        <div class="tile"><div class="tl">Precesión de la órbita</div><div class="tv" id="tPrec"></div></div>
+        <div class="tile wide"><div class="tl">Elipse (desplazamiento)</div><div class="tv" id="tEll"></div></div>
+      </div>
+    </section>
+    <section id="infoPanel">
+      <h3>Teoría</h3>
+      <div id="info">
+        <p>Con dos grados de libertad (H y V) hay <b>dos frecuencias naturales</b> y dos <b>formas modales</b> (direcciones en que vibra cada modo).</p>
+        <div class="formula">m·ẍ + c<sub>x</sub>·ẋ + k<sub>x</sub>·x + k<sub>xy</sub>·y = F<sub>x</sub><br>m·ÿ + c<sub>y</sub>·ẏ + k<sub>y</sub>·y + k<sub>xy</sub>·x = F<sub>y</sub></div>
+        <ul>
+          <li>Rigidez distinta en H y V (soportes reales) ⇒ órbita <b>elíptica</b> con un desbalance.</li>
+          <li>Entre las dos frecuencias naturales la órbita puede girar al revés: <b>precesión inversa</b>.</li>
+          <li><b>Velocidad</b> = desplazamiento × ω, adelantada 90°. <b>Aceleración</b> = desplazamiento × ω², adelantada 180°.</li>
+          <li>Con <b>acoplamiento</b> (k<sub>xy</sub>) y frecuencias cercanas, la energía pasa de H a V y vuelve: la <b>envolvente</b> pulsa a |f<sub>n2</sub> − f<sub>n1</sub>|.</li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/dosgdl/main.js"></script>
+</body>
+</html>
