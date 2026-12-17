@@ -71,8 +71,11 @@
       <div id="vpNote">Tiempo real (sin cámara lenta). El registrador de papel dibuja el desplazamiento de la masa.</div>
     </div>
     <div id="charts">
-      <div class="panel"><div class="ptitle"><span>Fuerza y respuesta en el tiempo</span><span class="note" id="phaseNote"></span></div><canvas id="cvTime"></canvas></div>
-      <div class="panel"><div class="ptitle"><span>Respuesta en frecuencia (Bode)</span></div>
+      <div class="panel"><div class="ptitle"><span>Señal en el tiempo</span>
+        <div class="tools"><select id="qty"><option value="disp">Desplazamiento</option><option value="vel">Velocidad</option><option value="acc">Aceleración</option><option value="all">Las tres (normalizadas)</option></select>
+          <label class="chk"><input type="checkbox" id="showF" checked />Fuerza</label><label class="chk"><input type="checkbox" id="env" />Envolvente</label></div></div><canvas id="cvTime"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Respuesta en frecuencia (Bode)</span>
+        <div class="tools"><select id="bodeQty"><option value="amp">Amplificación</option><option value="disp">Desplazamiento</option><option value="vel">Velocidad</option><option value="acc">Aceleración</option></select></div></div>
         <div class="stack"><canvas id="cvBodeA"></canvas><canvas id="cvBodeP"></canvas></div></div>
       <div class="panel"><div class="ptitle"><span>Vibración libre (decaimiento)</span><span class="note" id="decNote"></span></div><canvas id="cvDecay"></canvas></div>
     </div>
@@ -91,6 +94,11 @@
         <div class="tile"><div class="tl">Fase (retraso de x vs F)</div><div class="tv" id="tPh"></div></div>
         <div class="tile"><div class="tl">Transmisibilidad TR</div><div class="tv" id="tTR"></div></div>
       </div>
+    </section>
+    <section>
+      <h3>Desplazamiento · velocidad · aceleración</h3>
+      <table class="runs" id="dvaTable"></table>
+      <p class="note">Fases medidas respecto a la fuerza (+ = adelantada). Para una senoide: v = ω·x (+90°) y a = ω²·x (+180°).</p>
     </section>
     <section>
       <h3>Zona de operación</h3>

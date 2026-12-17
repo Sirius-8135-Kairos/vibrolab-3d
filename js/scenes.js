@@ -16,9 +16,9 @@ export const SCENES = [
     desc: 'Recorrido por los paneles típicos de cada escena y cómo interactuar con la vista 3D y los controles.',
   },
   {
-    id: 'resonancia', module: 'fund', order: 1, status: 'ok', icon: '🌀', minutes: 25, lessons: 4,
+    id: 'resonancia', module: 'fund', order: 1, status: 'ok', icon: '🌀', minutes: 40, lessons: 6,
     title: 'Masa-resorte-amortiguador',
-    concepts: ['Frecuencia natural', 'Resonancia', 'Fase 0° → 90° → 180°', 'Amortiguamiento', 'Aislamiento'],
+    concepts: ['Frecuencia natural', 'Resonancia', 'Fase 0° → 90° → 180°', 'Amortiguamiento', 'Aislamiento', 'Desplazamiento / velocidad / aceleración', 'Envolvente'],
     desc: 'El modelo de un grado de libertad: por qué las máquinas amplifican la vibración cerca de su frecuencia natural.',
   },
   {

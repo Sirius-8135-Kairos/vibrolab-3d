@@ -2,6 +2,7 @@ import * as M from './model.js';
 import { ResonanceScene } from './scene3d.js';
 import { LESSONS } from './lessons.js';
 import { drawLines } from '../../core/charts.js';
+import { envelope } from '../../core/fft.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
 
@@ -11,11 +12,12 @@ const osc = new M.Oscillator();
 const view = new ResonanceScene($('viewport'));
 
 // historial para el gráfico temporal y para medir amplitud
-const HIST = 6;                     // segundos
-let hist = [];                      // [t, x, F]
+const HIST = 10;                    // segundos guardados
+let hist = [];                      // [t, x, F, v, a]
 let lastChange = 0;                 // instante del último cambio de parámetros
 let decay = null, decayRec = null;  // registro de vibración libre
 let hits = 0;
+let calmAt = -1, fAt = 0;           // instantes de 'Detener movimiento' y del último cambio de frecuencia
 let ready = false;                  // evita dibujar antes de terminar la inicialización
 
 // ------------------------------------------------------------------ controles
@@ -27,7 +29,7 @@ function bindRange(id, key, fmt, onChange) {
 bindRange('m', 'm', (v) => `${v.toFixed(1)} kg`, refreshStatic);
 bindRange('k', 'k', (v) => `${v.toFixed(0)} N/m`, refreshStatic);
 bindRange('z', 'z', (v) => v.toFixed(3), refreshStatic);
-bindRange('f', 'fTarget', (v) => `${v.toFixed(2)} Hz · ${(v * 60).toFixed(0)} RPM`, refreshStatic);
+bindRange('f', 'fTarget', (v) => `${v.toFixed(2)} Hz · ${(v * 60).toFixed(0)} RPM`, () => { fAt = osc.t; refreshStatic(); });
 const gEl = $('gain'); gEl.oninput = () => { p.gain = +gEl.value; $('gOut').textContent = `×${p.gain.toFixed(1)}`; }; gEl.oninput();
 document.querySelectorAll('#modeSeg button').forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
 function setMode(m) {
@@ -47,8 +49,9 @@ $('btnHit').onclick = () => {
   decayRec = { t0: osc.t, ts: [], xs: [], dur: Math.min(12, Math.max(4, 5 / (p.z * M.wn(p)))) };
   decay = null; view.clearTrace();
 };
-$('btnCalm').onclick = () => { osc.x = 0; osc.v = 0; hist = []; view.clearTrace(); };
-$('showTR').onchange = drawBode; $('logF').onchange = drawBode;
+$('btnCalm').onclick = () => { osc.x = 0; osc.v = 0; hist = []; view.clearTrace(); calmAt = osc.t; };
+$('showTR').onchange = drawBode; $('logF').onchange = drawBode; $('bodeQty').onchange = drawBode;
+['qty', 'env', 'showF'].forEach((id) => ($(id).onchange = drawTime));
 
 function refreshStatic() {
   if (!ready) return;
@@ -60,6 +63,13 @@ function refreshStatic() {
 // ------------------------------------------------------------------ lecturas
 const r = () => osc.w / M.wn(p);
 const rT = () => (2 * Math.PI * p.fTarget) / M.wn(p);
+/** amplitud medida (pico) de una magnitud en las últimas ~3 oscilaciones */
+function ampOf(k) {
+  const Q = QTY[k], win = Math.max(1.2, osc.w > 0.1 ? (3 * 2 * Math.PI) / osc.w : 2);
+  let mx = -Infinity, mn = Infinity;
+  for (let i = hist.length - 1; i >= 0 && osc.t - hist[i][0] < win; i--) { mx = Math.max(mx, hist[i][Q.i]); mn = Math.min(mn, hist[i][Q.i]); }
+  return mx > mn ? ((mx - mn) / 2) * Q.k : 0;
+}
 function ampMeas() {
   const win = Math.max(1.2, osc.w > 0.1 ? (3 * 2 * Math.PI) / osc.w : 2);
   let mx = -Infinity, mn = Infinity;
@@ -88,20 +98,48 @@ function updateReadouts() {
   else { z.className = 'alert ok'; z.innerHTML = `<b>Zona controlada por masa</b> (r &gt; 1.3): x en contrafase con F.${rr > Math.SQRT2 ? ' Aislamiento efectivo (TR &lt; 1).' : ''}`; }
   $('hdrInfo').textContent = `fn = ${fnv.toFixed(2)} Hz · f = ${f.toFixed(2)} Hz · r = ${rr.toFixed(2)}`;
   $('vpInfo').innerHTML = `x = ${(osc.x * 1000).toFixed(1)} mm · F = ${osc.force(p).toFixed(1)} N`;
-  $('phaseNote').textContent = osc.w > 0.05 ? `retraso teórico φ = ${phaseDeg().toFixed(0)}°` : '';
+  const w = osc.w, on = w > 0.05, ph = phaseDeg();
+  const wrapD = (d) => ((d + 180) % 360 + 360) % 360 - 180;
+  $('dvaTable').innerHTML = '<tr><th></th><th>Teórica</th><th>Medida</th><th>Fase vs F</th></tr>' + ['disp', 'vel', 'acc'].map((k, i) => {
+    const Q = QTY[k], th = xt * Math.pow(w, i) * Q.k, meas = ampOf(k);
+    return `<tr><td style="color:${Q.col}">${Q.name}</td><td>${on ? th.toFixed(k === 'acc' ? 3 : 2) : '—'} <small>${Q.unit}</small></td><td>${meas.toFixed(k === 'acc' ? 3 : 2)} <small>${Q.unit}</small></td><td>${on ? wrapD(-ph + 90 * i).toFixed(0) + '°' : '—'}</td></tr>`;
+  }).join('');
 }
 
 // ------------------------------------------------------------------ gráficos
+const QTY = {
+  disp: { name: 'Desplazamiento', short: 'x', unit: 'mm', k: 1000, col: '#4fc3f7', i: 1 },
+  vel: { name: 'Velocidad', short: 'v', unit: 'mm/s', k: 1000, col: '#81e6a5', i: 3 },
+  acc: { name: 'Aceleración', short: 'a', unit: 'm/s²', k: 1, col: '#ffb74d', i: 4 },
+};
+/** envolvente (Hilbert) de los últimos 8 s re-muestreados a 128 Hz */
+function envOf(ts, y) {
+  if (ts.length < 30) return null;
+  const n = 1024, fs = 128, t0 = -n / fs, out = new Float64Array(n);
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i / fs; while (j < ts.length - 2 && ts[j + 1] < t) j++;
+    const ta = ts[j], tb = ts[j + 1] ?? ta;
+    out[i] = t <= ta ? y[j] : t >= tb ? (y[j + 1] ?? y[j]) : y[j] + ((y[j + 1] - y[j]) * (t - ta)) / (tb - ta);
+  }
+  const e = envelope(out, fs, 0.1, 40), tt = [], ee = [];
+  for (let i = 24; i < n - 24; i++) { if (t0 + i / fs < ts[0]) continue; tt.push(t0 + i / fs); ee.push(e[i]); }   // sin bordes ni zona sin datos
+  return { t: tt, e: ee };
+}
 function drawTime() {
-  const ts = [], xs = [], fs = [];
-  let fmax = 1e-9, xmax = 1e-9;
-  for (const [t, x, F] of hist) { if (osc.t - t > 4) continue; ts.push(t - osc.t); xs.push(x * 1000); fs.push(F); fmax = Math.max(fmax, Math.abs(F)); xmax = Math.max(xmax, Math.abs(x * 1000)); }
-  const kf = xmax / fmax;
-  drawLines($('cvTime'), {
-    series: [{ x: ts, y: fs.map((v) => v * kf), color: '#ef5350', label: 'Fuerza F (escalada)', width: 1.3 },
-      { x: ts, y: xs, color: '#4fc3f7', label: 'Desplazamiento x [mm]', width: 2 }],
-    xRange: [-4, 0], symmetric: true, minSpan: 0.5, xLabel: 'Tiempo (s)', yLabel: 'x [mm]',
-  });
+  const q = $('qty').value, env = $('env').checked, T = env ? 8 : 4;
+  const rows = hist.filter((r) => osc.t - r[0] <= T), ts = rows.map((r) => r[0] - osc.t);
+  const series = [];
+  const norm = (arr) => { const m = Math.max(1e-12, ...arr.map(Math.abs)); return arr.map((v) => v / m); };
+  if (q === 'all') {
+    for (const k of ['disp', 'vel', 'acc']) { const Q = QTY[k]; series.push({ x: ts, y: norm(rows.map((r) => r[Q.i])), color: Q.col, label: `${Q.short} / ${Q.short}máx`, width: 1.8 }); }
+  } else {
+    const Q = QTY[q], ys = rows.map((r) => r[Q.i] * Q.k);
+    if ($('showF').checked) { const fs = rows.map((r) => r[2]), kf = Math.max(1e-12, ...ys.map(Math.abs)) / Math.max(1e-12, ...fs.map(Math.abs)); series.push({ x: ts, y: fs.map((v) => v * kf), color: '#ef5350', label: 'Fuerza F (escalada)', width: 1.2 }); }
+    series.push({ x: ts, y: ys, color: Q.col, label: `${Q.name} ${Q.short} [${Q.unit}]`, width: 2 });
+    if (env) { const e = envOf(ts, ys); if (e) { series.push({ x: e.t, y: e.e, color: '#ffd54f', label: 'envolvente', dash: [5, 4], width: 2 }); series.push({ x: e.t, y: e.e.map((v) => -v), color: '#ffd54f', dash: [5, 4], width: 2 }); } }
+  }
+  drawLines($('cvTime'), { series, xRange: [-T, 0], symmetric: true, minSpan: q === 'all' ? 1 : q === 'acc' ? 0.02 : 0.5, xLabel: 'Tiempo (s)', yLabel: q === 'all' ? 'normalizada' : QTY[q].unit });
 }
 
 function drawBode() {
@@ -111,19 +149,24 @@ function drawBode() {
   for (let i = 0; i <= n; i++) {
     const f = logF ? Math.pow(10, Math.log10(0.1) + (i / n) * (Math.log10(fmax) - Math.log10(0.1))) : (i / n) * fmax;
     const rr = (2 * Math.PI * f) / M.wn(p), { H, phi } = M.frf(rr, p.z);
-    fx.push(f); amp.push(p.mode === 'unb' ? rr * rr * H : H); ph.push((phi * 180) / Math.PI); tr.push(M.transmissibility(rr, p.z));
+    const bq = $('bodeQty').value, w = 2 * Math.PI * f, X = M.steadyAmp(p, f);
+    fx.push(f); ph.push((phi * 180) / Math.PI); tr.push(M.transmissibility(rr, p.z));
+    amp.push(bq === 'amp' ? (p.mode === 'unb' ? rr * rr * H : H) : bq === 'disp' ? X * 1000 : bq === 'vel' ? w * X * 1000 : w * w * X);
   }
   const f = osc.w / (2 * Math.PI), rr = r(), H = M.frf(rr, p.z).H;
-  const series = [{ x: fx, y: amp, color: '#4fc3f7', label: p.mode === 'unb' ? 'X·m / (mₑ·e)' : 'X·k / F₀', width: 2 }];
+  const bq = $('bodeQty').value, BQ = { amp: { l: p.mode === 'unb' ? 'X·m / (mₑ·e)' : 'X·k / F₀', u: 'Amplificación', c: '#4fc3f7' }, disp: { l: 'x [mm]', u: 'mm', c: QTY.disp.col }, vel: { l: 'v [mm/s]', u: 'mm/s', c: QTY.vel.col }, acc: { l: 'a [m/s²]', u: 'm/s²', c: QTY.acc.col } }[bq];
+  const series = [{ x: fx, y: amp, color: BQ.c, label: BQ.l, width: 2 }];
+  let ip = 0; amp.forEach((v, i) => { if (v > amp[ip]) ip = i; });
   if ($('showTR').checked) series.push({ x: fx, y: tr, color: '#81e6a5', label: 'Transmisibilidad TR', width: 1.6 });
-  const ymax = Math.min(30, Math.max(3, ...amp.filter(Number.isFinite)) * 1.1);
+  const ymax = bq === 'amp' ? Math.min(30, Math.max(3, ...amp.filter(Number.isFinite)) * 1.1) : Math.max(...amp.filter(Number.isFinite)) * 1.1 || 1;
   const markers = [{ x: fnv, label: 'fn', color: '#ffd54f' }];
+  if (bq !== 'amp' && ip > 0 && ip < n) markers.push({ x: fx[ip], label: `pico ${fx[ip].toFixed(2)} Hz`, color: BQ.c });
   const hl = $('showTR').checked ? [{ y: 1, color: '#81e6a5', label: 'TR = 1' }] : [];
   if ($('showTR').checked) markers.push({ x: fnv * Math.SQRT2, label: '√2·fn', color: '#81e6a5' });
   const xr = logF ? [0.1, fmax] : [0, fmax];
   drawLines($('cvBodeA'), {
-    series, xRange: xr, yRange: [0, ymax], logX: logF, yLabel: 'Amplificación', markers, hlines: hl, top: 10,
-    points: osc.w > 0.05 ? [{ x: Math.max(f, 0.1), y: Math.min(ymax, p.mode === 'unb' ? rr * rr * H : H), color: '#fff', label: 'operación' }] : [],
+    series, xRange: xr, yRange: [0, ymax], logX: logF, yLabel: BQ.u, markers, hlines: bq === 'amp' ? hl : [], top: 10,
+    points: osc.w > 0.05 ? [{ x: Math.max(f, 0.1), y: Math.min(ymax, bq === 'amp' ? (p.mode === 'unb' ? rr * rr * H : H) : bq === 'disp' ? M.steadyAmp(p, f) * 1000 : bq === 'vel' ? osc.w * M.steadyAmp(p, f) * 1000 : osc.w * osc.w * M.steadyAmp(p, f)), color: '#fff', label: bq === 'amp' ? 'operación' : '' }] : [],
     xFmt: (v) => v.toFixed(v < 1 ? 1 : 0),
   });
   drawLines($('cvBodeP'), {
@@ -160,7 +203,8 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   osc.step(p, 2 * Math.PI * p.fTarget, dt);
   p.f = osc.w / (2 * Math.PI);
-  hist.push([osc.t, osc.x, osc.force(p)]);
+  const Fn = osc.force(p);
+  hist.push([osc.t, osc.x, Fn, osc.v, (Fn - M.cdamp(p) * osc.v - p.k * osc.x) / p.m]);
   while (hist.length && osc.t - hist[0][0] > HIST) hist.shift();
   if (decayRec) {
     decayRec.ts.push(osc.t - decayRec.t0); decayRec.xs.push(osc.x);
@@ -182,18 +226,23 @@ const app = {
   get decay() { return decay; }, decayDone: () => !!decay && !decayRec,
   Q: () => (p.mode === 'unb' ? r() ** 2 : 1) * M.frf(r(), p.z).H,
   TR: () => M.transmissibility(r(), p.z),
+  hitsAfterF: () => calmAt >= fAt && calmAt >= 0,
+  qty: () => $('qty').value, envOn: () => $('env').checked, bodeQty: () => $('bodeQty').value, ampOf,
+  vPhaseVsF: () => ((90 - phaseDeg()) + 360) % 360 > 180 ? ((90 - phaseDeg()) + 360) % 360 - 360 : ((90 - phaseDeg()) + 360) % 360,
   settled: () => Math.abs(osc.w - 2 * Math.PI * p.fTarget) < 0.01 && osc.t - lastChange > settleTime() && Math.abs(r() - rT()) < 0.01,
   startLesson(L) {
     const s = L.setup || { m: 10, k: 2000, z: 0.05, mode: 'unb', f: 1 };
     for (const [id, v] of [['m', s.m], ['k', s.k], ['z', s.z]]) { $(id).value = v; $(id).dispatchEvent(new Event('input')); }
-    setMode(s.mode); setF(s.f); $('showTR').checked = false; drawBode();
+    setMode(s.mode); setF(s.f); $('showTR').checked = false;
+    $('qty').value = s.qty || 'disp'; $('env').checked = false; $('showF').checked = true; $('bodeQty').value = 'amp'; drawBode();
+    if (s.calm) { osc.x = 0; osc.v = 0; hist = []; view.clearTrace(); }
     decay = null; decayRec = null; hits = 0;
   },
   exitGuide() {},
 };
 const guide = new Guide(app, LESSONS, {
   scene: 'resonancia', container: $('viewport'), title: 'Lecciones · masa-resorte-amortiguador',
-  intro: 'Cuatro lecciones cortas sobre el sistema de un grado de libertad: la base para entender resonancias, fase y aislamiento en máquinas reales.',
+  intro: 'Seis lecciones sobre el sistema de un grado de libertad: resonancia, fase, amortiguamiento, aislamiento, desplazamiento/velocidad/aceleración y envolvente.',
 });
 $('btnGuide').onclick = () => guide.openMenu();
 markVisited('resonancia');
