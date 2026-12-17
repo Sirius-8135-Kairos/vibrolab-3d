@@ -1,14 +1,14 @@
 # VibroLab 3D · Plan de continuación (fase 3, revisado)
 
-Estado: 14 escenas, lecciones guiadas automáticas, sliders −/+, animación de descomposición de Fourier,
+Estado: 16 escenas, lecciones guiadas automáticas, sliders −/+, animación de descomposición de Fourier,
 sonido, fallas combinadas y comparación antes/después. Leyenda: [x] implementado · [ ] pendiente.
 Contexto: el simulador se integrará en un LMS que ya gestiona inscripción y seguimiento de estudiantes.
 
 ## 1 · Nuevas escenas (prioridad 1)
 - [x] Montaje y ubicación del sensor: perno, imán, adhesivo, a mano; efecto en la respuesta en frecuencia.
 - [x] Balanceo en dos planos (matriz de coeficientes de influencia), continuación de la escena actual.
-- [ ] Motor eléctrico en detalle: barras rotas, excentricidad, análisis de corriente (MCSA).
-- [ ] Bombas y ventiladores: paso de álabes, recirculación, curva de operación y cavitación con NPSH.
+- [x] Motor eléctrico en detalle: barras rotas, excentricidad, análisis de corriente (MCSA).
+- [x] Bombas y ventiladores: paso de álabes, recirculación, curva de operación y cavitación con NPSH.
 - [ ] Crecimiento térmico y alineación en caliente.
 - [ ] Análisis de fase avanzado: formas de deflexión operacional (ODS) animadas sobre la máquina.
 
@@ -38,4 +38,4 @@ Contexto: el simulador se integrará en un LMS que ya gestiona inscripción y se
 5. [ ] Glosario, animaciones guiadas adicionales e inglés.
 6. [ ] Modo docente, examen e integración de resultados con el LMS.
 
-Cada punto en su propia rama, con un commit por escena o funcionalidad y verificación en el navegador antes de unir a `main`.
+Todo el trabajo se hace en la rama `desarrollo`, con un commit por escena o funcionalidad y verificación en el navegador; se une a `main` solo cuando se autoriza.

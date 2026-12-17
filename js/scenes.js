@@ -68,6 +68,11 @@ export const SCENES = [
     desc: 'Un motor de inducción en corte: campo giratorio, jaula de ardilla, espectro de corriente en dB y la vibración de origen eléctrico.',
   },
   {
+    id: 'bomba', module: 'comp', order: 6.5, status: 'ok', icon: '💧', minutes: 40, lessons: 5,
+    title: 'Bombas y ventiladores', concepts: ['Curva y punto de operación', 'BEP y rango preferente', 'Paso de álabes (BPF)', 'Cavitación y NPSH', 'Recirculación y pérdida rotativa'],
+    desc: 'Una bomba centrífuga (y un ventilador) con su curva de operación: cómo el caudal, la succión y la geometría generan vibración hidráulica.',
+  },
+  {
     id: 'turbo', module: 'comp', order: 6, status: 'ok', icon: '🌪️', minutes: 30, lessons: 3,
     title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'],
     desc: 'Arranque de un compresor: velocidad crítica, línea central del eje e inestabilidades de la película de aceite.',
