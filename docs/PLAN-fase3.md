@@ -13,7 +13,7 @@ Contexto: el simulador se integrará en un LMS que ya gestiona inscripción y se
 - [ ] Análisis de fase avanzado: formas de deflexión operacional (ODS) animadas sobre la máquina.
 
 ## 2 · Mejoras transversales a las escenas (prioridad 1)
-- [x] Sonificación: escuchar la vibración (diagnóstico, rodamiento, engranajes/correas y turbomáquina).
+- [x] Sonificación: escuchar la vibración (diagnóstico y rodamiento).
 - [x] Fallas combinadas y ruido realista en la escena de diagnóstico.
 - [x] Comparar con referencia: espectro "antes / después" superpuesto (diagnóstico, rodamiento, engranajes y espectro; montaje ya compara medido vs real).
 - [ ] Glosario emergente al pasar el ratón por términos técnicos de las lecciones.

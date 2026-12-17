@@ -2,7 +2,6 @@ import * as M from './model.js';
 import { TurboScene } from './scene3d.js';
 import { LESSONS } from './lessons.js';
 import { drawLines, drawOrbit, prep } from '../../core/charts.js';
-import { Sonifier, attachSoundUI } from '../../core/sound.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
 
@@ -95,13 +94,6 @@ function drawRight(t) {
   }
 }
 
-// ------------------------------------------------------------------ sonido: desplazamiento del eje en la sonda X
-const snd = new Sonifier({
-  getSignal: () => { const fs = 4000, n = 6000, x = new Float64Array(n), t0 = performance.now() / 1000; for (let i = 0; i < n; i++) x[i] = M.displacement(p, rpm, t0 + i / fs).x; return { x, fs }; },
-  ref: 60, transpose: 2,
-});
-attachSoundUI($('left'), snd, { transpose: [1, 2, 4], hint: 'Se oye la señal de la sonda X. Durante el arranque el tono sube con la velocidad y el volumen crece al cruzar la crítica. Con oil whirl/whip aparece un segundo tono, más grave, que deja de subir cuando el whip se bloquea en la crítica.' });
-
 // ------------------------------------------------------------------ bucle
 let tau = 0, last = performance.now(), angle = 0, chartT = 0;
 function loop(now) {
@@ -116,7 +108,6 @@ function loop(now) {
   angle += dt * p.viz * 2 * Math.PI * (rpm > 1 ? 1 : 0) * Math.min(1, rpm / 300);
   const disp = M.displacement(p, rpm, tau), wh = M.whirl(p, rpm), sc = 0.0025;
   view.update({ angle, dx: disp.x * sc, dy: disp.y * sc + (M.centerline(rpm).y + M.CLR) * 0.0015 - 0.18, whip: wh?.type === 'whip' });
-  snd.refresh();
   if (now - chartT > 120) {
     chartT = now; drawBode(); drawCascade(); drawRight(now / 1000);
     const r = M.resp1X(p, rpm), c = M.centerline(rpm);
