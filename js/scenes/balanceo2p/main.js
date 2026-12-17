@@ -1,6 +1,7 @@
 import * as B from './model.js';
 import { Balance2PScene } from './scene3d.js';
 import { LESSONS } from './lessons.js';
+import { derive, sections } from './explain.js';
 import { drawPolar } from '../../core/charts.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
@@ -40,6 +41,24 @@ function predicted() {   // vibración prevista con las masas actuales según la
   const c = calc(), o = O(); if (!c) return null;
   return [0, 1].map((b) => { let V = o.V[b].vec; for (const pl of [0, 1]) V = C.add(V, C.mul(c.a[b][pl], B.weightsVec(weights, pl))); return { amp: C.abs(V), phase: C.arg(V) }; });
 }
+const gVec = (u) => ({ re: u.re / ROTOR.r, im: u.im / ROTOR.r });   // g·mm → g (vector)
+function deriv() {
+  const o = O(), r1 = R1(), r2 = R2(); if (!o || !r1 || !r2) return null;
+  return derive(o, r1, r2, gVec(B.weightsVec(r1.weights, 0)), gVec(B.weightsVec(r2.weights, 1)));
+}
+const derivSec = (id) => { const x = deriv(); return x ? sections(x).find((s) => s.id === id).html : ''; };
+let derivOpened = false;
+const dlg = document.createElement('div'); dlg.id = 'derivDlg'; dlg.className = 'dlg hidden'; document.body.appendChild(dlg);
+function openDeriv() {
+  const x = deriv(); if (!x) return;
+  derivOpened = true;
+  dlg.innerHTML = `<div class="dlg-box"><div class="dlg-h"><b>📐 Desarrollo paso a paso: de las tres corridas a las masas de corrección</b><button class="btn sm" id="dlgX">✕</button></div>
+    <div class="dlg-body">${sections(x).map((s) => `<div class="dsec"><div class="dk">${s.title}</div>${s.html}</div>`).join('')}</div></div>`;
+  dlg.classList.remove('hidden');
+  $('dlgX').onclick = () => dlg.classList.add('hidden');
+  dlg.onclick = (e) => { if (e.target === dlg) dlg.classList.add('hidden'); };
+}
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') dlg.classList.add('hidden'); });
 const tolVib = (b) => { const c = calc(); return c ? C.abs(c.a[b][b]) * B.UperPlane() : null; };
 
 // ------------------------------------------------------------------ UI
@@ -84,13 +103,15 @@ function renderCalc() {
       <tr><td>A</td><td><b>${cell(c.a[0][0])}</b></td><td>${cell(c.a[0][1])}</td></tr><tr><td>B</td><td>${cell(c.a[1][0])}</td><td><b>${cell(c.a[1][1])}</b></td></tr></table>`;
     if (Math.min(...c.effect) < 0.25) h += '<div class="alert bad">⚠ Alguna masa de prueba cambió poco la vibración de su cojinete (&lt; 25 %): el cálculo será sensible al ruido.</div>';
     h += `<span class="k">5 · Correcciones W = −α⁻¹·O</span>Plano 1: <b>${c.W[0].g.toFixed(1)} g ∠ ${c.W[0].deg.toFixed(0)}°</b> → ${c.split[0].map((s) => `${s.g.toFixed(1)} g @ ${s.deg}°`).join(' + ')}<br>
-      Plano 2: <b>${c.W[1].g.toFixed(1)} g ∠ ${c.W[1].deg.toFixed(0)}°</b> → ${c.split[1].map((s) => `${s.g.toFixed(1)} g @ ${s.deg}°`).join(' + ')}`;
+      Plano 2: <b>${c.W[1].g.toFixed(1)} g ∠ ${c.W[1].deg.toFixed(0)}°</b> → ${c.split[1].map((s) => `${s.g.toFixed(1)} g @ ${s.deg}°`).join(' + ')}
+      <div class="btnrow"><button class="btn sm primary" id="btnDeriv">📐 Desarrollo paso a paso</button></div>`;
     const p = predicted();
     h += `<span class="k">Previsto con las masas actuales</span>A <b>${p[0].amp.toFixed(2)}</b> · B <b>${p[1].amp.toFixed(2)}</b> mm/s (tolerancia ≈ ${tolVib(0).toFixed(2)} / ${tolVib(1).toFixed(2)})`;
   } else if (c1 && !r2 && show) {
     h += `<span class="k">Si balanceara solo en el plano 1 (con A)</span>m = <b>${c1.w.g.toFixed(1)} g ∠ ${c1.w.deg.toFixed(0)}°</b> → ${c1.split.map((s) => `${s.g.toFixed(1)} g @ ${s.deg}°`).join(' + ')}`;
   } else if (c && !show) h += '<span class="k">Tu cálculo</span><div class="formula">α<sub>b,p</sub> = (R<sub>p,b</sub> − O<sub>b</sub>) / m<sub>p</sub><br>[W₁, W₂] = −α⁻¹ · [O<sub>A</sub>, O<sub>B</sub>]</div><span class="note">Activa "mostrar" para comprobar tu resultado.</span>';
   $('calc').innerHTML = h;
+  if ($('btnDeriv')) $('btnDeriv').onclick = openDeriv;
 }
 
 function drawPolars() {
@@ -146,10 +167,23 @@ const app = {
   lastRun: () => runs[runs.length - 1] || null,
   dph: (r) => wrap(r.V[1].phase - r.V[0].phase),
   success: () => { const l = runs[runs.length - 1]; return !!l && l.ok && kindOf(l) === 'Verificación'; },
+  derivSec, get derivOpened() { return derivOpened; },
+  /** genera de inmediato las tres corridas (original y una prueba por plano) para centrarse en el cálculo */
+  prerun() {
+    const h = () => Math.floor(Math.random() * ROTOR.holes) * (360 / ROTOR.holes), m = Math.round(TRIAL * 10) / 10;
+    for (const ws of [[], [{ plane: 0, deg: h(), g: m }], [{ plane: 1, deg: h(), g: m }]])
+      runs.push({ n: runs.length + 1, weights: ws, V: rotor.measure(ws), ok: rotor.residualOK(ws) });
+    const V = runs[0].V;
+    $('tA').innerHTML = `${V[0].amp.toFixed(2)} <small>mm/s ∠ ${V[0].phase.toFixed(0)}°</small>`;
+    $('tB').innerHTML = `${V[1].amp.toFixed(2)} <small>mm/s ∠ ${V[1].phase.toFixed(0)}°</small>`;
+    refresh();
+  },
   newRotor: (kind) => { rotor.randomize(kind); $('kind').value = kind; resetAll(); },
   startLesson(L) {
     const s = { kind: 'dynamic', noise: false, calc: true, ...(L.setup || {}) };
     rotor.randomize(s.kind); $('kind').value = s.kind; rotor.noise = s.noise; $('noise').checked = s.noise; $('showCalc').checked = s.calc; resetAll();
+    derivOpened = false; dlg.classList.add('hidden');
+    if (s.prerun) app.prerun();
   },
 };
 const guide = new Guide(app, LESSONS, { scene: 'balanceo2p', container: $('viewport'), title: 'Lecciones · balanceo en dos planos', intro: 'Desbalance estático, de par y dinámico; matriz de coeficientes de influencia y corrección en dos planos.' });

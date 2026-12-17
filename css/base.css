@@ -193,3 +193,16 @@ main { display: grid; grid-template-rows: 1fr 42%; min-width: 0; min-height: 0; 
 .refctl .btn { white-space: nowrap; }
 .soundBox .btnrow { align-items: center; }
 .soundBox select { width: auto; margin-left: 4px; }
+
+/* ventana de desarrollo / explicación (modal) */
+.dlg { position: fixed; inset: 0; z-index: 90; background: rgba(3, 6, 10, .72); display: flex; align-items: center; justify-content: center; }
+.dlg.hidden { display: none; }
+.dlg-box { width: min(1100px, 95vw); max-height: 90vh; display: flex; flex-direction: column; background: var(--panel); border: 1px solid #3f7fd6;
+  border-radius: 12px; padding: 12px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.dlg-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; margin-bottom: 8px; }
+.dlg-body { overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+.dsec { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.dsec .dk, .gderiv .dk { color: var(--acc); font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.dsec b, .gderiv b { color: #ffd54f; }
+.gderiv { background: #10171f; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 6px 0; font-size: 12px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.gderiv table.runs, .dsec table.runs { margin: 4px 0; }

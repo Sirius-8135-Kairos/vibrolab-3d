@@ -79,8 +79,11 @@
         <li>Corrida <b>original</b> → O = [O<sub>A</sub>, O<sub>B</sub>]</li>
         <li>Masa de prueba en el <b>plano 1</b>, medir, retirarla</li>
         <li>Masa de prueba en el <b>plano 2</b>, medir, retirarla</li>
-        <li>Matriz de influencia α (2×2): cada prueba da una columna</li>
-        <li>Correcciones: <b>W = −α⁻¹·O</b> (una masa por plano)</li>
+        <li>Efecto de cada prueba (resta en rectangular): Δ<sub>b,p</sub> = R<sub>p,b</sub> − O<sub>b</sub></li>
+        <li>Coeficientes (división en polar): α<sub>b,p</sub> = Δ<sub>b,p</sub> / m<sub>p</sub>; cada prueba da una columna de α (2×2)</li>
+        <li>Determinante: D = α<sub>A1</sub>·α<sub>B2</sub> − α<sub>A2</sub>·α<sub>B1</sub></li>
+        <li>Correcciones <b>W = −α⁻¹·O</b>:<br>W₁ = (α<sub>B2</sub>·(−O<sub>A</sub>) − α<sub>A2</sub>·(−O<sub>B</sub>)) / D<br>W₂ = (α<sub>A1</sub>·(−O<sub>B</sub>) − α<sub>B1</sub>·(−O<sub>A</sub>)) / D</li>
+        <li>Repartir cada W entre los dos agujeros vecinos</li>
         <li>Colocar ambas correcciones y <b>verificar</b></li>
       </ol>
     </section>
