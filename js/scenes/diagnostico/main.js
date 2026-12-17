@@ -4,6 +4,8 @@ import { rmsSpectrum, envelope } from '../../core/fft.js';
 import { drawSpectrum, drawWave, drawOrbit } from '../../core/charts.js';
 import { Guide } from '../../core/guide.js';
 import { markVisited } from '../../core/progress.js';
+import { SpectrumReference } from '../../core/reference.js';
+import { Sonifier, attachSoundUI } from '../../core/sound.js';
 import { FAULTS, GENERAL_INFO } from './faults.js';
 import { LESSONS } from './lessons.js';
 
@@ -11,6 +13,14 @@ import { LESSONS } from './lessons.js';
 const state = { rpm: 1780, lineHz: 60, power: true, defBrg: 3, faults: {}, sel: { b: 3, d: 1 } };
 FAULTS.forEach((f) => (state.faults[f.key] = 0));
 const ui = { gain: 1.5, viz: 0.6, frozen: false, hoverX: null, quiz: null, lastFault: null, guided: false };
+// comparación antes/después (espectro de referencia) y sonificación de la señal del punto medido
+const faultsTxt = () => { const on = FAULTS.filter((f) => state.faults[f.key] > 0); return ui.quiz || ui.guided ? 'condición oculta' : on.length ? on.map((f) => f.name.split(' (')[0]).join(' + ') : 'sana'; };
+const refSpec = new SpectrumReference(document.getElementById('specMode').parentElement, {
+  getSnapshot: () => (spec ? { key: document.getElementById('specMode').value, amp: spec.amp, df: S.DF, label: `${S.BEARINGS[state.sel.b].code}${S.DIRS[state.sel.d].k} · ${state.rpm} RPM · ${faultsTxt()}` } : null),
+  onChange: () => drawCharts(),
+});
+const snd = new Sonifier({ getSignal: () => (sig ? { x: document.getElementById('waveMode').value === 'vel' ? sig.vel : sig.acc, fs: S.FS } : null), ref: 1, transpose: 1 });
+snd.opts.getSignal = ((g) => () => { const r = g(); if (r) snd.opts.ref = document.getElementById('waveMode').value === 'vel' ? 12 : 1.2; return r; })(snd.opts.getSignal);
 const $ = (id) => document.getElementById(id);
 
 // ------------------------------------------------------------------ escena
@@ -143,7 +153,10 @@ let sig = null, spec = null;
 function computeSignals() {
   if (dirty || !overall.length) { recompute(); dirty = false; }   // p. ej. al iniciar la lección antes del primer cuadro
   const { b, d } = state.sel, f1 = state.rpm / 60, t0 = performance.now() / 1000;
-  sig = S.synth(state, b, d, t0);
+  // modo realista: la velocidad real deriva ±0.4 % entre adquisiciones
+  const st = state.realistic ? { ...state, rpm: state.rpm * (1 + (Math.random() - 0.5) * 0.008) } : state;
+  sig = S.synth(st, b, d, t0);
+  snd.refresh();
   const mode = $('specMode').value;
   if (mode === 'vel') spec = { amp: rmsSpectrum(sig.vel), unit: 'Velocidad (mm/s RMS)', unitShort: 'mm/s', minY: 0.2 };
   else if (mode === 'acc') spec = { amp: rmsSpectrum(sig.acc), unit: 'Aceleración (g RMS)', unitShort: 'g', minY: 0.02 };
@@ -182,6 +195,7 @@ function drawCharts() {
   drawSpectrum($('cvSpec'), {
     amp: spec.amp, df: S.DF, fmax, f1, xUnit: $('xUnit').value, unit: spec.unit, unitShort: spec.unitShort,
     markers: markers(), hoverX: ui.hoverX, log: $('logY').checked, minY: spec.minY, minPeak: spec.minY * 0.15,
+    ref: refSpec.get($('specMode').value),
   });
   const wm = $('waveMode').value;
   const st = drawWave($('cvWave'), {
@@ -194,6 +208,7 @@ function drawCharts() {
 // ------------------------------------------------------------------ controles
 function bindControls() {
   $('rpm').oninput = (e) => { state.rpm = +e.target.value; $('rpmOut').textContent = state.rpm; changed(); };
+  $('realistic').onchange = (e) => { state.realistic = e.target.checked; changed(); };
   $('lineHz').onchange = (e) => { state.lineHz = +e.target.value; changed(); };
   $('power').onchange = (e) => { state.power = e.target.checked; changed(); };
   $('defBrg').onchange = (e) => { state.defBrg = +e.target.value; changed(); };
@@ -213,30 +228,42 @@ function bindControls() {
 
   // modo diagnóstico
   $('quizGuess').innerHTML = '<option value="">— ¿Cuál es la falla? —</option>' + FAULTS.map((f) => `<option value="${f.key}">${f.name}</option>`).join('');
-  $('btnQuiz').onclick = () => {
-    if (ui.guided) return;
-    const f = FAULTS[Math.floor(Math.random() * FAULTS.length)];
-    FAULTS.forEach((x) => (state.faults[x.key] = 0));
-    state.faults[f.key] = 0.5 + Math.random() * 0.45;
-    if (f.group === 'Rodamientos') { state.defBrg = Math.floor(Math.random() * 4); $('defBrg').value = state.defBrg; }
-    ui.quiz = f; ui.lastFault = null;
-    $('left').classList.add('locked'); setFaultSliders();
-    $('quizBox').classList.remove('hidden'); $('quizMsg').textContent = ''; $('quizMsg').className = ''; $('quizGuess').value = '';
-    $('info').innerHTML = GENERAL_INFO;
-    changed();
-  };
+  $('quizGuess2').innerHTML = '<option value="">— ¿Y la segunda falla? —</option>' + FAULTS.map((f) => `<option value="${f.key}">${f.name}</option>`).join('');
+  $('btnQuiz').onclick = () => startQuiz(1);
+  $('btnQuiz2').onclick = () => startQuiz(2);
   $('btnCheck').onclick = () => {
     if (!ui.quiz) return;
-    const g = $('quizGuess').value, ok = g === ui.quiz.key;
+    const want = ui.quiz.map((f) => f.key).sort(), got = [$('quizGuess').value, $('quizGuess2').value].slice(0, want.length).filter(Boolean).sort();
+    const hits = got.filter((g) => want.includes(g)).length, ok = hits === want.length && got.length === want.length;
     $('quizMsg').className = ok ? 'ok' : 'bad';
-    $('quizMsg').innerHTML = ok ? '✔ ¡Correcto! ' + ui.quiz.name + '. Revisa la teoría a la derecha.' : '✘ No es correcto. Revisa de nuevo el espectro, la fase y la dirección dominante.';
+    $('quizMsg').innerHTML = ok ? `✔ ¡Correcto! ${ui.quiz.map((f) => f.name).join(' + ')}. Revisa la teoría a la derecha.`
+      : want.length > 1 && hits === 1 ? '◐ Acertaste una de las dos fallas. Busca qué síntomas no explica tu diagnóstico.'
+      : '✘ No es correcto. Revisa de nuevo el espectro, la fase y la dirección dominante.';
     if (ok) endQuiz();
   };
-  $('btnReveal').onclick = () => { if (!ui.quiz) return; $('quizMsg').className = 'bad'; $('quizMsg').innerHTML = 'La falla era: <b>' + ui.quiz.name + '</b>'; endQuiz(); };
+  $('btnReveal').onclick = () => { if (!ui.quiz) return; $('quizMsg').className = 'bad'; $('quizMsg').innerHTML = `${ui.quiz.length > 1 ? 'Las fallas eran' : 'La falla era'}: <b>${ui.quiz.map((f) => f.name).join(' + ')}</b>`; endQuiz(); };
+}
+/** n = 1 o 2 fallas ocultas (de grupos distintos, para que ambas sean identificables) */
+function startQuiz(n) {
+  if (ui.guided) return;
+  const pool = [...FAULTS].sort(() => Math.random() - 0.5), pick = [];
+  for (const f of pool) { if (pick.length === n) break; if (!pick.some((p) => p.group === f.group)) pick.push(f); }
+  FAULTS.forEach((x) => (state.faults[x.key] = 0));
+  for (const f of pick) {
+    state.faults[f.key] = (n > 1 ? 0.55 : 0.5) + Math.random() * 0.4;
+    if (f.group === 'Rodamientos') { state.defBrg = Math.floor(Math.random() * 4); $('defBrg').value = state.defBrg; }
+  }
+  ui.quiz = pick; ui.lastFault = null;
+  $('left').classList.add('locked'); setFaultSliders();
+  $('quizBox').classList.remove('hidden'); $('quizMsg').textContent = ''; $('quizMsg').className = '';
+  $('quizGuess').value = ''; $('quizGuess2').value = ''; $('quizGuess2').classList.toggle('hidden', n < 2);
+  $('quizGuess').options[0].text = n > 1 ? '— Primera falla —' : '— ¿Cuál es la falla? —';
+  $('info').innerHTML = GENERAL_INFO;
+  changed();
 }
 function endQuiz() {
-  const f = ui.quiz; ui.quiz = null;
-  $('left').classList.remove('locked'); setFaultSliders(); showInfo(f); changed();
+  const fs = ui.quiz; ui.quiz = null;
+  $('left').classList.remove('locked'); setFaultSliders(); showInfo(fs[0]); changed();
 }
 
 // ------------------------------------------------------------------ bucle
@@ -328,6 +355,10 @@ const app = {
 buildFaultList();
 buildPointGrid();
 bindControls();
+attachSoundUI(document.getElementById('left'), snd, {
+  transpose: [1, 2, 4, 8],
+  hint: 'Se oye la señal del punto seleccionado, en la magnitud elegida para la forma de onda (velocidad o aceleración). La aceleración realza rodamientos y cavitación; con velocidad y "Transponer ×4" se oye el zumbido de 1X y 2X. Cuanto más vibra, más fuerte suena.',
+});
 $('info').innerHTML = GENERAL_INFO;
 selectPoint(3, 1);
 window.addEventListener('resize', drawCharts);
@@ -336,12 +367,13 @@ scene3d.onPick = (b) => selectPoint(b, state.sel.d);
 app.startLesson = (L) => {
   app.setGuided(true);
   app.loadScenario({ faults: L.setup, rpm: L.rpm || 1780, defBrg: L.defBrg ?? 3 });
+  $('realistic').checked = !!L.realistic; state.realistic = !!L.realistic; changed();
   app.resetViews();
   app.setCues(false);
 };
 app.conclude = (L) => { app.setCues(true); if (L.fault) app.showInfo(L.fault); };
-app.exitGuide = () => { app.setCues(true); app.setGuided(false); app.loadScenario({ faults: {}, rpm: 1780, defBrg: 3 }); };
-app.menuSub = (L, done) => L.fault ? (done ? `Falla: <b>${app.faultName(L.fault)}</b>` : 'Falla: <i>por descubrir…</i>') : 'Conceptos básicos';
+app.exitGuide = () => { $('realistic').checked = false; state.realistic = false; app.setCues(true); app.setGuided(false); app.loadScenario({ faults: {}, rpm: 1780, defBrg: 3 }); };
+app.menuSub = (L, done) => L.fault ? (done ? `Falla: <b>${(L.faults || [L.fault]).map(app.faultName).join(' + ')}</b>` : 'Falla: <i>por descubrir…</i>') : 'Conceptos básicos';
 app.resolveTarget = (t) => {
   if (t.startsWith('pt:')) {
     const b = +t[3], d = +t[4];

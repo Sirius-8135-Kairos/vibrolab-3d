@@ -52,7 +52,7 @@ export const SCENES = [
     desc: 'Un rotor largo con dos discos de corrección y dos cojinetes medidos: por qué un plano no basta y cómo corregir en dos.',
   },
   {
-    id: 'diagnostico', module: 'diag', order: 4, status: 'ok', icon: '🏭', minutes: 90, lessons: 15,
+    id: 'diagnostico', module: 'diag', order: 4, status: 'ok', icon: '🏭', minutes: 100, lessons: 16,
     title: 'Diagnóstico de máquina: motor + bomba',
     concepts: ['14 fallas', 'Espectro, fase, forma de onda, órbita', 'ISO 10816-3', 'Casos de estudio'],
     desc: 'Máquina completa con desbalance, desalineación, holgura, rodamientos, resonancia, fallas eléctricas y más.',

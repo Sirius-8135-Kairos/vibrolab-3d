@@ -187,3 +187,9 @@ main { display: grid; grid-template-rows: 1fr 42%; min-width: 0; min-height: 0; 
 .brand a.back { color: var(--acc); text-decoration: none; font-size: 12px; font-weight: 500; margin-right: 14px; padding: 3px 9px;
   border: 1px solid #2e4a63; border-radius: 12px; vertical-align: 2px; }
 .brand a.back:hover { background: #1f3346; }
+
+/* comparación con referencia y sonido */
+.refctl { display: inline-flex; gap: 4px; margin-left: 4px; }
+.refctl .btn { white-space: nowrap; }
+.soundBox .btnrow { align-items: center; }
+.soundBox select { width: auto; margin-left: 4px; }

@@ -47,6 +47,7 @@
         </select>
       </label>
       <div id="brgFreqs" class="mini"></div>
+      <label class="chk" title="Variación de velocidad entre adquisiciones, fluctuación de amplitudes, ruido de fondo mayor y vibración transmitida por una máquina vecina"><input type="checkbox" id="realistic" /> Ruido y variabilidad realistas (planta)</label>
     </section>
 
     <section>
@@ -58,9 +59,10 @@
     <section class="quiz">
       <h3>Modo diagnóstico (ejercicio)</h3>
       <p class="hint">Genera una falla oculta. Analiza espectro, fase, forma de onda y órbita, y luego emite tu diagnóstico.</p>
-      <button id="btnQuiz" class="btn">🎲 Generar falla misteriosa</button>
+      <div class="row2"><button id="btnQuiz" class="btn">🎲 Una falla</button><button id="btnQuiz2" class="btn">🎲🎲 Dos fallas combinadas</button></div>
       <div id="quizBox" class="hidden">
         <select id="quizGuess"></select>
+        <select id="quizGuess2" class="hidden"></select>
         <div class="row2">
           <button id="btnCheck" class="btn">Verificar</button>
           <button id="btnReveal" class="btn ghost">Revelar</button>

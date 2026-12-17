@@ -244,7 +244,10 @@ export function synth(st, b, d, t0) {
     const cd = Math.cos(dphi), sd = Math.sin(dphi);
     for (let i = 0; i < N; i++) { x[i] += A * s; acc[i] += Aa * c; const ns = s * cd + c * sd; c = c * cd - s * sd; s = ns; }
   };
-  for (const c of components(st, b, d)) addSine(c.f, c.a, c.p);
+  // modo realista: las amplitudes fluctúan ±12 % entre adquisiciones y llega vibración de una máquina vecina
+  const R = !!st.realistic;
+  for (const c of components(st, b, d)) addSine(c.f, R ? c.a * (0.88 + 0.24 * Math.random()) : c.a, c.p);
+  if (R) { addSine(24.55, 0.35, Math.random() * 6.28); addSine(49.1, 0.08, Math.random() * 6.28); }
 
   // piso de ruido de baja frecuencia (excita la resonancia si existe)
   const resH = b >= 2 && d === 0 && st.faults.resonance > 0;
@@ -273,7 +276,8 @@ export function synth(st, b, d, t0) {
 
   // ruido blanco y cavitación (banda ancha 150–1100 Hz)
   const nz = noiseSpec(st, b, d);
-  for (let i = 0; i < N; i++) { x[i] += nz.white * gauss(); acc[i] += 0.004 * gauss(); }
+  const wv = R ? nz.white * 3.5 : nz.white, wa = R ? 0.012 : 0.004;
+  for (let i = 0; i < N; i++) { x[i] += wv * gauss(); acc[i] += wa * gauss(); }
   if (nz.cav > 0) {
     // ruido gaussiano filtrado 150–1100 Hz; aceleración = jω·V en el dominio de la frecuencia
     const re = new Float64Array(N), im = new Float64Array(N);

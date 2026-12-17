@@ -1,7 +1,7 @@
 // Gráficos 2D en canvas: espectro, forma de onda y órbita
 const C = {
   bg: '#0f151c', grid: '#1f2a36', axis: '#5d6f80', txt: '#8fa3b5', line: '#4fc3f7', fill: 'rgba(79,195,247,0.12)',
-  peak: '#ffd180', hover: '#ffffff',
+  peak: '#ffd180', hover: '#ffffff', ref: '#ff9e6d',
 };
 
 export function prep(cv) {
@@ -44,6 +44,9 @@ export function drawSpectrum(cv, o) {
   const kmax = Math.min(o.amp.length - 1, Math.floor(o.fmax / o.df));
   const kmin = Math.max(Math.ceil(1.5 / o.df), Math.ceil(fmin / o.df));
   let amax = 0; for (let k = kmin; k <= kmax; k++) if (o.amp[k] > amax) amax = o.amp[k];
+  const REF = o.ref && o.ref.amp ? o.ref : null;   // espectro de referencia ("antes") superpuesto
+  const refAt = REF ? (f) => { const j = Math.round(f / REF.df); return j >= 0 && j < REF.amp.length ? REF.amp[j] : 0; } : null;
+  if (REF) for (let k = kmin; k <= kmax; k++) amax = Math.max(amax, refAt(k * o.df));
   amax = Math.max(amax * 1.18, o.minY || 0.05);
   const X = (f) => L + ((conv(f) - xmin) / (xmax - xmin)) * pw;
   const lmax = Math.log10(amax), lmin = lmax - 3.2;
@@ -93,8 +96,13 @@ export function drawSpectrum(cv, o) {
   }
   ctx.restore();
 
-  // curva
+  // curva de referencia (debajo de la actual)
   const k0 = Math.floor(fmin / o.df);
+  if (REF) {
+    ctx.save(); ctx.beginPath();
+    for (let k = k0; k <= kmax; k++) { const x = X(k * o.df), y = Y(refAt(k * o.df)); k > k0 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = C.ref; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.restore();
+  }
   ctx.beginPath();
   ctx.moveTo(L, T + ph);
   for (let k = k0; k <= kmax; k++) ctx.lineTo(X(k * o.df), Y(o.amp[k]));
@@ -134,11 +142,20 @@ export function drawSpectrum(cv, o) {
     const fb = best > 0 && best < o.amp.length - 1 ? interpPeak(o.amp, best, o.df) : best * o.df, x = X(fb), y = Y(o.amp[best]);
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(x + 0.5, T); ctx.lineTo(x + 0.5, T + ph); ctx.stroke();
     ctx.fillStyle = C.hover; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
-    const txt = `${fb.toFixed(2)} Hz · ${(fb * 60).toFixed(0)} CPM${o.f1 ? ` · ${(fb / o.f1).toFixed(2)}X` : ''} · ${o.amp[best].toFixed(3)} ${o.unitShort}`;
+    const txt = `${fb.toFixed(2)} Hz · ${(fb * 60).toFixed(0)} CPM${o.f1 ? ` · ${(fb / o.f1).toFixed(2)}X` : ''} · ${o.amp[best].toFixed(3)} ${o.unitShort}${REF ? ` (ref. ${refAt(fb).toFixed(3)})` : ''}`;
     ctx.font = '12px Segoe UI, system-ui'; const tw = ctx.measureText(txt).width + 12;
     const bx = Math.min(Math.max(x - tw / 2, L + 2), L + pw - tw - 2);
     ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(bx, T + ph - 22, tw, 18);
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 6, T + ph - 9);
+  }
+  if (REF) {
+    ctx.font = '11px Segoe UI, system-ui'; ctx.textAlign = 'right';
+    const t1 = 'actual', t2 = `referencia${REF.label ? ' · ' + REF.label : ''}`, x2 = L + pw - 6, w2 = ctx.measureText(t2).width, w1 = ctx.measureText(t1).width;
+    ctx.fillStyle = 'rgba(10,14,20,.8)'; ctx.fillRect(x2 - w2 - w1 - 64, T + 2, w2 + w1 + 66, 16);
+    ctx.fillStyle = C.ref; ctx.fillText(t2, x2, T + 14);
+    ctx.save(); ctx.strokeStyle = C.ref; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x2 - w2 - 20, T + 10); ctx.lineTo(x2 - w2 - 4, T + 10); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = C.line; ctx.fillText(t1, x2 - w2 - 26, T + 14);
+    ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(x2 - w2 - w1 - 46, T + 10); ctx.lineTo(x2 - w2 - w1 - 30, T + 10); ctx.stroke();
   }
 }
 

@@ -449,6 +449,33 @@ export const LESSONS = [
       causa3d: 'Verás <b>burbujas</b> en la succión y la voluta. Solución: verificar NPSH disponible vs requerido, filtros y nivel del tanque.',
     },
   },
+
+  // ================================================================ 15 · fallas combinadas
+  {
+    id: 'combined', title: 'Caso 15 · Dos fallas a la vez (con ruido de planta)', fault: 'unbalance', faults: ['unbalance', 'bpfo'],
+    setup: { unbalance: 0.6, bpfo: 0.7 }, defBrg: 3, realistic: true,
+    symptom: 'La bomba vibra más que el mes pasado y el técnico dice que "algo suena raro". Esta vez la medición se hace en planta, con ruido de fondo y una máquina vecina funcionando.',
+    steps: [
+      S.info('Activamos <b>Ruido y variabilidad realistas</b> (panel izquierdo): la velocidad deriva un poco entre adquisiciones, las amplitudes fluctúan, el piso de ruido es mayor y llega vibración de una <b>máquina vecina</b>. Así se ven las mediciones reales.', '#realistic'),
+      S.worst(),
+      S.info((a) => `En velocidad domina un pico en <b>1X</b> (${tv(f2(a.amp(a.state.sel.b, a.state.sel.d, 1)) + ' mm/s')}), radial y con fase estable: firma de <b>desbalance</b>. Fíjate también en un pico pequeño cerca de 24.5 Hz que no es múltiplo de 1X: es la máquina vecina (no pertenece a esta bomba).`, '#cvSpec'),
+      S.quiz('Con el desbalance ya identificado, ¿se puede cerrar el diagnóstico?', ['Sí: 1X explica casi todo el valor global', 'No todavía: un pico dominante puede ocultar otras fallas; hay que revisar alta frecuencia y envolvente', 'Sí, si la fase es estable'], 1,
+        'Correcto. Es el error más común: quedarse con la primera falla. El 1X domina la velocidad, pero los defectos de rodamiento viven en alta frecuencia.'),
+      S.go(3, 1, 'Mide en <b>4V</b> (zona de carga del rodamiento de la bomba, lado impulsor).'),
+      S.spec('env', '👉 Cambia el espectro a <b>Envolvente (gE)</b>.'),
+      S.info((a) => `Aparece <b>BPFO = ${f2(a.bf().BPFO)} Hz</b> y sus armónicos: hay además un <b>defecto en la pista exterior</b> del rodamiento 4. En velocidad quedaba enmascarado por el 1X y el ruido.`, '#cvSpec'),
+      S.quiz('¿Qué recomendarías?', ['Solo balancear', 'Solo cambiar el rodamiento', 'Balancear (reduce la carga dinámica sobre los rodamientos) y planificar el cambio del rodamiento 4 en la próxima parada', 'Nada, la vibración global es aceptable'], 2,
+        'Correcto. Las fallas se refuerzan: el desbalance aumenta la carga sobre el rodamiento y acelera su deterioro. Se corrigen ambas, priorizando según severidad.'),
+      S.info('Tip: usa <b>📌 Referencia</b> sobre el espectro para guardar esta medición. Tras corregir (o al cambiar de punto) verás la comparación <b>antes/después</b> superpuesta. Y prueba <b>🔊 Escuchar</b> con la forma de onda en aceleración: se oye el "tic-tic" metálico del rodamiento sobre el zumbido del desbalance.', '#specMode'),
+    ],
+    summary: {
+      espectro: '<b>1X radial dominante</b> (desbalance) + <b>BPFO y armónicos</b> en la envolvente (rodamiento 4); pico ajeno de la máquina vecina.',
+      fase: '1X estable (desbalance); BPFO no síncrono.',
+      tiempo: 'Senoide a 1X con impactos superpuestos en aceleración.',
+      orbita: 'Elíptica por el desbalance.',
+      causa3d: 'Con <b>Vista interna</b>: punto pesado en el impulsor y defecto rojo en la pista exterior del rodamiento 4.',
+    },
+  },
 ];
 
 // ---------------------------------------------------------- adaptación al motor genérico (core/guide.js)
@@ -460,7 +487,7 @@ for (const L of LESSONS) {
   if (L.fault) {
     const s = L.summary;
     L.conclusion = {
-      title: `🔎 Diagnóstico: <b>${fname(L.fault)}</b>`,
+      title: `🔎 Diagnóstico: <b>${(L.faults || [L.fault]).map(fname).join(' + ')}</b>`,
       rows: [['📊 Espectro', s.espectro], ['🧭 Fase', s.fase], ['〰 Forma de onda', s.tiempo], ['◯ Órbita', s.orbita], ['🧊 En 3D', s.causa3d]],
       note: 'La teoría completa de esta falla está en el panel "Teoría y diagnóstico" (derecha). Activa la <b>Vista interna (rayos X)</b> para ver la causa.',
     };
