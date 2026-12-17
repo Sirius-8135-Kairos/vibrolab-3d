@@ -69,3 +69,39 @@ footer { background: var(--navy-deep); border-top: 1px solid rgba(5,195,221,.25)
 .fnote a { color: var(--mut); }
 .fnote a:hover { color: var(--acc); }
 .fnote b { color: var(--mut); font-weight: 600; }
+
+/* ===== Ajustes de legibilidad ===== */
+/* Encabezado: difuminado vertical hacia el color oscuro para que la ruta sugerida se lea sin ondas detrás */
+.hero { overflow: hidden; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(13,24,39,0) 0%, rgba(13,24,39,.55) 30%, rgba(13,24,39,.93) 58%, #0d1827 78%); }
+.heroTxt { z-index: 2; }
+.hero h1 { font-size: 44px; }
+.hero p { font-size: 18px; color: #b8c6d3; }
+.eyebrow { font-size: 12.5px; }
+#path { gap: 10px; }
+#path .plabel { font-size: 14px; }
+.pstep { font-size: 15px; padding: 7px 14px; background: #121f32; border-color: rgba(255,255,255,.18); }
+.pstep b { width: 22px; height: 22px; line-height: 22px; font-size: 12.5px; color: #fff; }
+.pstep.done b { color: var(--navy); }
+
+/* Sección de tarjetas sobre fondo claro */
+#modules { background: #eef1f2; padding: 18px 0 34px; color: #121f32; }
+.module { padding-top: 22px; }
+.module h2 { color: #3f6f66; font-size: 15px; }
+.module h2::before { background: #3f6f66; }
+.mdesc { color: #52677a; font-size: 15.5px; }
+.card { background: #fff; border: 1px solid rgba(18,31,50,.08); color: #121f32; box-shadow: 0 1px 2px rgba(18,31,50,.05); padding: 16px 18px; }
+a.card:hover { background: #fff; border-color: var(--acc); box-shadow: 0 14px 34px -16px rgba(18,31,50,.35); }
+.cicon { background: rgba(5,195,221,.12); border-color: rgba(5,195,221,.3); }
+.ctitle { font-size: 18px; color: #121f32; }
+.cdesc { color: #52677a; font-size: 14.5px; line-height: 1.45; }
+.chip { background: rgba(5,195,221,.1); border-color: rgba(7,146,166,.3); color: #1b2c42; font-size: 12.5px; padding: 2px 9px; }
+.cfoot { color: #52677a; font-size: 13px; }
+.prog { background: #dde4e8; }
+.badge { background: #e3e8eb; color: #52677a; }
+.go { color: #3f6f66; font-size: 13.5px; font-weight: 600; }
+.card.soon { opacity: .6; }
+footer { margin-top: 0; }
+.module { max-width: none; border-bottom: none; }
+.module + .module { border-top: 1px solid rgba(18,31,50,.1); margin-top: 8px; }

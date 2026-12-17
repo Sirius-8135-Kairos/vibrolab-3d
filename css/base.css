@@ -15,7 +15,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
-  font: 13px/1.4 "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  font: 14.5px/1.45 "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
 header { height: 46px; display: flex; align-items: center; justify-content: space-between;
   padding: 0 14px; background: linear-gradient(90deg, #0d1827, #121f32); border-bottom: 1px solid var(--line); }
 .brand { font-size: 17px; font-weight: 600; letter-spacing: .3px; }
@@ -225,3 +225,6 @@ h3, .brand .pname, .module h2, .hero h1, .ctitle, #guide .gtitle { font-family: 
 .btn.primary:hover { background: var(--cyan-hover); border-color: var(--cyan-hover); }
 .hdr-stats { font-family: var(--font-head); }
 @media (max-width: 900px) { .brand small { display: none; } }
+.brand .pname .logo { color: var(--acc); font-size: 20px; margin-right: 2px; }
+.brand small { font-size: 13px; }
+.hint, .mini, .note, .ctl small, .tile .tl { font-size: 12.5px; }
