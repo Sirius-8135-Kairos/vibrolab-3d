@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Balanceo en dos planos</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 0.8fr 0.8fr 1.4fr; }
+  #holeBox input { width: 70px; background: var(--panel2); color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 4px; }
+  .wlist { font-size: 12px; margin: 4px 0; } .wlist div { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid #1c2733; }
+  .calc b { color: #ffd54f; } .calc .k { color: var(--acc); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-top: 6px; display: block; }
+  #runPanel { display: flex; flex-direction: column; } #runPanel .scroll { overflow-y: auto; padding: 4px 8px; flex: 1; }
+  table.runs td.a { color: #4fc3f7; } table.runs td.b { color: #81e6a5; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Corrección · Balanceo en dos planos</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Rotor</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Masa</div><div class="tv" id="tM"></div></div>
+        <div class="tile"><div class="tl">Velocidad</div><div class="tv" id="tN"></div></div>
+        <div class="tile"><div class="tl">Radio de agujeros</div><div class="tv" id="tR"></div></div>
+        <div class="tile"><div class="tl">Grado de calidad</div><div class="tv">G 2.5</div></div>
+      </div>
+      <div class="formula">U<sub>per</sub> = 9549·G·M/n = <b id="fUper"></b><br>por plano: <b id="fUperP"></b></div>
+      <label>Tipo de desbalance del nuevo rotor
+        <select id="kind"><option value="dynamic">Dinámico (general)</option><option value="static">Estático (igual en ambos planos)</option><option value="couple">De par (opuesto en cada plano)</option></select></label>
+      <div class="btnrow"><button class="btn" id="btnNew">🎲 Nuevo rotor</button><label class="chk"><input type="checkbox" id="noise" /> Ruido de medición</label></div>
+    </section>
+    <section>
+      <h3>Masas en los discos</h3>
+      <p class="hint">Con el rotor detenido, haz clic en un <b>agujero</b> del plano 1 o del plano 2.</p>
+      <div id="holeBox" class="alert info">Ningún agujero seleccionado.</div>
+      <div class="wlist" id="wlist"></div>
+      <div class="btnrow"><button class="btn" id="btnClearW">Quitar todas las masas</button></div>
+      <div class="formula">Masa de prueba sugerida por plano: <b id="fTrial"></b></div>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="left:8px;top:8px" id="vpState"></div>
+      <div id="vpNote">Ángulos desde la marca blanca (0°) de cada disco, en el sentido de giro. Vibraciones amplificadas.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Polar · cojinete A</span></div><canvas id="cvPolA"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Polar · cojinete B</span></div><canvas id="cvPolB"></canvas></div>
+      <div class="panel" id="runPanel"><div class="ptitle"><span>Corridas</span>
+        <div class="tools"><button class="btn primary" id="btnRun">▶ Arrancar y medir</button><button class="btn sm" id="btnClearRuns">Borrar corridas</button></div></div>
+        <div class="scroll"><table class="runs" id="runs"></table><div id="result"></div></div></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Medición actual (1X)</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Cojinete A</div><div class="tv" id="tA">—</div></div>
+        <div class="tile"><div class="tl">Cojinete B</div><div class="tv" id="tB">—</div></div>
+        <div class="tile wide"><div class="tl">Desfase B − A</div><div class="tv" id="tDph">—</div></div>
+      </div>
+    </section>
+    <section class="calc">
+      <h3>Cálculo <label class="chk" style="text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="showCalc" checked /> mostrar</label></h3>
+      <div id="calc"></div>
+    </section>
+    <section>
+      <h3>Procedimiento (2 planos)</h3>
+      <ol style="padding-left:18px;margin:4px 0;font-size:12.5px;line-height:1.55">
+        <li>Corrida <b>original</b> → O = [O<sub>A</sub>, O<sub>B</sub>]</li>
+        <li>Masa de prueba en el <b>plano 1</b>, medir, retirarla</li>
+        <li>Masa de prueba en el <b>plano 2</b>, medir, retirarla</li>
+        <li>Matriz de influencia α (2×2): cada prueba da una columna</li>
+        <li>Correcciones: <b>W = −α⁻¹·O</b> (una masa por plano)</li>
+        <li>Colocar ambas correcciones y <b>verificar</b></li>
+      </ol>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/balanceo2p/main.js"></script>
+</body>
+</html>

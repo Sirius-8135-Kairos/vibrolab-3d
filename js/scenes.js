@@ -46,6 +46,12 @@ export const SCENES = [
     desc: 'Balancea un rotor en un plano con el método vectorial de coeficientes de influencia.',
   },
   {
+    id: 'balanceo2p', module: 'corr', order: 3.5, status: 'ok', icon: '⚖️', minutes: 35, lessons: 3,
+    title: 'Balanceo en dos planos',
+    concepts: ['Desbalance estático, de par y dinámico', 'Matriz de influencia 2×2', 'W = −α⁻¹·O', 'Efecto cruzado'],
+    desc: 'Un rotor largo con dos discos de corrección y dos cojinetes medidos: por qué un plano no basta y cómo corregir en dos.',
+  },
+  {
     id: 'diagnostico', module: 'diag', order: 4, status: 'ok', icon: '🏭', minutes: 90, lessons: 15,
     title: 'Diagnóstico de máquina: motor + bomba',
     concepts: ['14 fallas', 'Espectro, fase, forma de onda, órbita', 'ISO 10816-3', 'Casos de estudio'],

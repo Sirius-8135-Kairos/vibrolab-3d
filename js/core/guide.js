@@ -138,7 +138,9 @@ export class Guide {
 
   renderText() {
     const st = this.steps[this.idx];
-    const t = typeof st.text === 'function' ? st.text(this.app) : st.text;
+    let t;
+    // si el texto depende de datos que el estudiante acaba de borrar (p. ej. "Nuevo rotor"), se conserva el anterior
+    try { t = typeof st.text === 'function' ? st.text(this.app) : st.text; } catch { return; }
     const el = this.card.querySelector('.gtext');
     if (el.innerHTML !== t) el.innerHTML = t;
   }
