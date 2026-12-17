@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VibroLab 3D · Motor eléctrico y análisis de corriente (MCSA)</title>
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>
+  #charts { grid-template-columns: 1.15fr 1fr; }
+  .ptitle .hov { color: var(--mut); font-size: 11px; font-weight: 400; margin-left: 8px; }
+  #sevBox { margin-top: 6px; padding: 6px 8px; border-radius: 6px; font-size: 12px; border-left: 4px solid; background: var(--panel2); }
+  table.dx { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.dx th { color: var(--mut); font-weight: 500; text-align: left; padding: 3px; border-bottom: 1px solid var(--line); }
+  table.dx td { padding: 3px; border-bottom: 1px solid #1c2733; vertical-align: top; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><span class="logo">〰</span> VibroLab 3D <small>Componentes · Motor eléctrico y MCSA</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Alimentación y carga</h3>
+      <div class="row" style="display:flex;gap:6px">
+        <label style="flex:1">Red<select id="fL"><option value="60" selected>60 Hz</option><option value="50">50 Hz</option></select></label>
+        <label style="flex:1">Polos<select id="poles"><option value="2">2 polos</option><option value="4" selected>4 polos</option><option value="6">6 polos</option></select></label>
+      </div>
+      <div class="ctl"><div class="row"><span>Carga</span><output id="loadOut"></output></div><input type="range" id="load" min="0" max="120" step="5" value="100" /></div>
+      <div class="btnrow"><button class="btn warn" id="btnPower">⚡ Cortar alimentación</button></div>
+      <p class="note" id="powerNote">Motor alimentado.</p>
+    </section>
+    <section>
+      <h3>Condición del motor</h3>
+      <label>Falla<select id="fault"></select></label>
+      <div class="ctl" id="barsCtl"><div class="row"><span>Barras rotas</span><output id="barsOut"></output></div><input type="range" id="bars" min="0" max="6" step="1" value="2" /></div>
+      <div class="ctl" id="sevCtl"><div class="row"><span>Severidad</span><output id="sevOut"></output></div><input type="range" id="sev" min="0" max="1" step="0.05" value="0.6" /></div>
+    </section>
+    <section>
+      <h3>Vista</h3>
+      <div class="ctl"><div class="row"><span>Cámara lenta (campo)</span><output id="vizOut"></output></div><input type="range" id="viz" min="0.05" max="1" step="0.05" value="0.3" /></div>
+      <label class="chk"><input type="checkbox" id="slipX" checked /> Exagerar el deslizamiento ×10 en la animación</label>
+      <label class="chk"><input type="checkbox" id="cut" checked /> Corte de la carcasa (ver estator y rotor)</label>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div>
+      <div id="vpNote">Campo giratorio (polos rojo/azul) a la velocidad síncrona; la marca blanca del rotor gira un poco más lento: eso es el deslizamiento.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>Espectro de corriente (MCSA) · dB respecto a fL<span class="hov" id="cHov"></span></span>
+        <div class="tools"><select id="cRange"><option value="zoom" selected>Zoom fL ± 8 Hz</option><option value="200">0–200 Hz</option><option value="1000">0–1000 Hz</option></select>
+          <select id="acq"><option value="1.6">T 1.6 s · Δf 0.63 Hz</option><option value="6.4">T 6.4 s · Δf 0.16 Hz</option><option value="25.6" selected>T 25.6 s · Δf 0.04 Hz</option></select>
+          <label class="chk"><input type="checkbox" id="mkC" checked />Marcadores</label></div></div>
+        <canvas id="cvCur"></canvas></div>
+      <div class="panel"><div class="ptitle"><span>Espectro de vibración radial (velocidad)</span>
+        <div class="tools"><select id="vRange"><option value="140" selected>0–140 Hz</option><option value="500">0–500 Hz</option><option value="zoom2">Zoom 2fL ± 6 Hz</option></select>
+          <label class="chk"><input type="checkbox" id="mkV" checked />Marcadores</label></div></div>
+        <canvas id="cvVib"></canvas></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Velocidad y deslizamiento</h3>
+      <div class="tiles">
+        <div class="tile"><div class="tl">Síncrona n<sub>s</sub></div><div class="tv" id="tNs"></div></div>
+        <div class="tile"><div class="tl">Rotor n<sub>r</sub></div><div class="tv" id="tNr"></div></div>
+        <div class="tile"><div class="tl">Deslizamiento s</div><div class="tv" id="tS"></div></div>
+        <div class="tile"><div class="tl">Paso de polos f<sub>p</sub></div><div class="tv" id="tFp"></div></div>
+        <div class="tile"><div class="tl">Corriente I</div><div class="tv" id="tI"></div></div>
+        <div class="tile"><div class="tl">Vibración global</div><div class="tv" id="tV"></div></div>
+      </div>
+      <div class="formula">n<sub>s</sub> = 120·f<sub>L</sub>/P<br>s = (n<sub>s</sub> − n<sub>r</sub>)/n<sub>s</sub><br>f<sub>p</sub> = P·(n<sub>s</sub> − n<sub>r</sub>)/60 = 2·s·f<sub>L</sub><br>Barras rotas: f<sub>L</sub>(1 ± 2s)<br>Excentricidad: f<sub>L</sub> ± f<sub>r</sub></div>
+    </section>
+    <section>
+      <h3>Severidad del rotor (MCSA)</h3>
+      <div class="tiles"><div class="tile wide"><div class="tl">f<sub>L</sub> − banda lateral inferior f<sub>L</sub>(1−2s)</div><div class="tv" id="tDb">—</div></div></div>
+      <div id="sevBox"></div>
+    </section>
+    <section>
+      <h3>Guía rápida de diagnóstico</h3>
+      <table class="dx">
+        <tr><th>Falla</th><th>Corriente</th><th>Vibración</th></tr>
+        <tr><td>Barras rotas</td><td>f<sub>L</sub>(1 ± 2s)</td><td>1X y 2X con bandas ± f<sub>p</sub>, pulsación</td></tr>
+        <tr><td>Exc. estática</td><td>armónicos de ranura</td><td>2f<sub>L</sub> alto y estable</td></tr>
+        <tr><td>Exc. dinámica</td><td>f<sub>L</sub> ± f<sub>r</sub></td><td>2f<sub>L</sub> con bandas ± f<sub>p</sub>, 1X</td></tr>
+        <tr><td>Estator</td><td>3f<sub>L</sub>, desbalance</td><td>2f<sub>L</sub></td></tr>
+        <tr><td>Desbalance</td><td>casi nada</td><td>1X radial</td></tr>
+      </table>
+      <p class="note">Prueba clave: al cortar la alimentación, lo eléctrico (2f<sub>L</sub>) desaparece al instante; lo mecánico decae con la velocidad.</p>
+    </section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/motor/main.js"></script>
+</body>
+</html>

@@ -63,6 +63,11 @@ export const SCENES = [
     desc: 'Un rodamiento ×20 con geometría editable: de dónde salen las frecuencias de defecto y cómo detectarlas con la envolvente.',
   },
   {
+    id: 'motor', module: 'comp', order: 5.5, status: 'ok', icon: '⚡', minutes: 35, lessons: 4,
+    title: 'Motor eléctrico y análisis de corriente (MCSA)', concepts: ['Deslizamiento', 'Barras rotas f_L(1 ± 2s)', 'Excentricidad', '2f_L frente a 2X', 'Prueba de corte'],
+    desc: 'Un motor de inducción en corte: campo giratorio, jaula de ardilla, espectro de corriente en dB y la vibración de origen eléctrico.',
+  },
+  {
     id: 'turbo', module: 'comp', order: 6, status: 'ok', icon: '🌪️', minutes: 30, lessons: 3,
     title: 'Turbomáquina y cojinetes de deslizamiento', concepts: ['Sondas de proximidad', 'Bode / Nyquist', 'Cascada', 'Oil whirl / whip'],
     desc: 'Arranque de un compresor: velocidad crítica, línea central del eje e inestabilidades de la película de aceite.',
