@@ -4,3 +4,16 @@ dist/
 Thumbs.db
 *.log
 .vscode/
+
+# Videos de marketing: se versionan los entregables y los scripts fuente.
+# Los intermedios pesados del render (fotogramas, capturas, audio) se regeneran
+# con los scripts de cada carpeta work/ y no se suben.
+marketing/videos/*/work/clips/
+marketing/videos/*/work/frames/
+marketing/videos/*/work/seq/
+marketing/videos/*/work/stills/
+marketing/videos/*/work/survey/
+marketing/videos/*/work/slides/
+marketing/videos/*/work/*.wav
+marketing/videos/*/work/*.png
+marketing/videos/*/work/*.jpg

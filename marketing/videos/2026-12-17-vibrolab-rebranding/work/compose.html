@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d1827; font-family: var(--font-ui); }
+  .layer { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .layer img.clip { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .shade { position: absolute; inset: 0; }
+  .cap { position: absolute; left: 100px; bottom: 92px; max-width: 1560px; font-family: var(--font-head); font-weight: 600; color: #fff;
+    font-size: 84px; line-height: 1.04; letter-spacing: -.02em; text-shadow: 0 4px 30px rgba(13,24,39,.7); }
+  .cap .w { display: inline-block; }
+  .cap em, .cap b { font-style: normal; font-weight: 600; color: #05c3dd; }
+  .kicker { position: absolute; left: 100px; display: flex; align-items: center; gap: 18px; font-family: var(--font-head); font-size: 26px; font-weight: 600;
+    letter-spacing: .2em; text-transform: uppercase; color: #05c3dd; }
+  .kicker::before { content: ""; width: 48px; height: 2px; background: #05c3dd; }
+  .lock { position: absolute; left: 0; right: 0; text-align: center; }
+  .lock .eb { display: inline-flex; align-items: center; gap: 20px; font-family: var(--font-head); font-size: 28px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #05c3dd; }
+  .lock .eb::before, .lock .eb::after { content: ""; width: 48px; height: 2px; background: #05c3dd; }
+  .lock .name { font-family: var(--font-head); font-size: 168px; font-weight: 600; letter-spacing: -.025em; color: #fff; line-height: 1.05; margin-top: 10px; }
+  .lock .name .logo { color: #05c3dd; margin-right: 26px; font-family: var(--font-ui); font-weight: 500; }
+  .lock .sub { font-size: 44px; color: #b8c6d3; margin-top: 8px; }
+  .lock .chips { display: inline-flex; gap: 18px; margin-top: 34px; }
+  .chip2 { padding: 12px 28px; border-radius: 9px; background: rgba(18,31,50,.85); border: 1px solid rgba(5,195,221,.45); font-family: var(--font-head); font-weight: 600; font-size: 31px; color: #e9eef2; }
+  .sirius { margin-top: 62px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .sirius img { height: 52px; }
+  .sirius .tag { font-family: var(--font-head); font-size: 22px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #05c3dd; }
+  .sep { width: 760px; height: 1px; margin: 0 auto; background: linear-gradient(90deg, transparent, rgba(5,195,221,.6), transparent); }
+  #cursor { position: absolute; width: 44px; height: 44px; display: none; z-index: 50; }
+  #ring { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: 4px solid #05c3dd; display: none; z-index: 49; }
+  #flash { position: absolute; inset: 0; background: #05c3dd; opacity: 0; z-index: 60; pointer-events: none; mix-blend-mode: screen; }
+  .nodes { position: absolute; inset: 0; }
+</style></head>
+<body>
+<div class="layer" id="L1"><img class="clip"><div class="shade" style="background:linear-gradient(0deg,rgba(13,24,39,.94) 0%,rgba(13,24,39,.45) 38%,rgba(13,24,39,0) 60%)"></div>
+  <div class="cap" id="c1"></div></div>
+<div class="layer" id="L2"><img class="clip" style="filter:blur(6px)"><div class="shade" style="background:radial-gradient(120% 90% at 80% 0%,rgba(27,44,66,.7),rgba(13,24,39,.82) 55%)"></div>
+  <div class="lock" style="top:300px"><div class="eb">Laboratorio virtual de vibraciones</div><div class="name"><span class="logo">〰</span>VibroLab 3D</div><div class="sub">Mantenimiento predictivo, en 3D y en tu navegador</div></div></div>
+<div class="layer" id="L3"><img class="clip"><div class="shade" id="sh3"></div>
+  <div class="kicker" style="top:70px">Diagnóstico · motor + bomba</div><div class="cap" id="c3" style="top:116px;bottom:auto;font-size:76px"></div>
+  <div class="cap" id="c3b" style="top:200px;bottom:auto;font-size:76px"></div></div>
+<div class="layer" id="L4"><img class="clip"><div class="shade" style="background:linear-gradient(0deg,rgba(13,24,39,.96) 0%,rgba(13,24,39,.55) 28%,rgba(13,24,39,0) 48%)"></div>
+  <div class="kicker" style="bottom:214px">De la señal al espectro</div><div class="cap" id="c4"></div></div>
+<div class="layer" id="L5"><img class="clip"><div class="shade" style="background:linear-gradient(0deg,rgba(13,24,39,.96) 0%,rgba(13,24,39,.55) 28%,rgba(13,24,39,0) 48%)"></div>
+  <div class="kicker" style="bottom:214px" id="k5"></div><div class="cap" id="c5"></div></div>
+<div class="layer" id="L6"><img class="clip" style="filter:blur(8px)"><div class="shade" style="background:radial-gradient(120% 90% at 80% 0%,rgba(27,44,66,.86),rgba(18,31,50,.93) 55%,rgba(13,24,39,.96))"></div>
+  <svg class="nodes" id="nodes" viewBox="0 0 1920 1080"></svg>
+  <div class="lock" style="top:215px"><div class="name"><span class="logo">〰</span>VibroLab 3D</div>
+    <div class="sub">Aprende análisis de vibraciones experimentando</div>
+    <div><span class="chips"><span class="chip2">16 escenas 3D</span><span class="chip2">71 lecciones guiadas</span><span class="chip2">Corre en el navegador</span></span></div>
+    <div class="sirius"><div class="sep"></div><img src="/assets/brand/logo-blanco.png" alt=""><div class="tag">La señal que anticipa el cambio</div></div></div></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#0d1827" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="ring"></div>
+<div id="flash"></div>
+<script>
+const FPS = 30;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; };
+const eout = (x) => 1 - (1 - clamp(x)) ** 3;
+const lerp = (a, b, k) => a + (b - a) * k;
+const frame = (clip, t, n) => `/marketing/videos/2026-12-17-vibrolab-rebranding/work/clips/${clip}/${String(Math.min(n - 1, Math.max(0, Math.round(t * FPS)))).padStart(4, '0')}.jpg`;
+const N = { diag: 300, hub: 225, espectro: 135, rodamiento: 36, turbo: 36, motor: 36, bomba: 36 };
+
+// palabra a palabra: cada palabra entra con desplazamiento y opacidad
+function words(el, html, t, t0, step = 0.07) {
+  if (el.dataset.src !== html) { el.dataset.src = html;
+    el.innerHTML = html.replace(/(<[^>]+>)|([^\s<]+)/g, (m, tag, w) => tag ? tag : `<span class="w">${w}</span>`); }
+  el.querySelectorAll('.w').forEach((w, i) => { const k = eout((t - t0 - i * step) / 0.35);
+    w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 40}px)`; });
+}
+function cam(img, s, x, y) { x = clamp(x, 960 / s, 1920 - 960 / s); y = clamp(y, 540 / s, 1080 - 540 / s); img.style.transform = `translate(${-x * s + 960}px, ${-y * s + 540}px) scale(${s})`; } // centra el punto (x,y) del layout
+function show(id, on) { document.getElementById(id).style.display = on ? 'block' : 'none'; }
+function fadeIn(id, t, t0, d = 0.3) { document.getElementById(id).style.opacity = eout((t - t0) / d); }
+
+// red de nodos (elemento firma de Sirius): posiciones fijas por semilla
+const NODES = (() => { let z = 8135; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 34 }, () => [r() * 1920, r() * 1080, 2 + r() * 2.5, r() * 6.28]); })();
+function drawNodes(u) {
+  const svg = document.getElementById('nodes'); let h = '';
+  for (let i = 0; i < NODES.length; i++) for (let j = i + 1; j < NODES.length; j++) {
+    const [a, b] = [NODES[i], NODES[j]]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (d < 260) h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#05c3dd" stroke-opacity="${0.24 * eout(u / 1.2)}" />`; }
+  for (const [x, y, r, ph] of NODES) h += `<circle cx="${x}" cy="${y + 6 * Math.sin(u * 1.4 + ph)}" r="${r}" fill="#05c3dd" opacity="${(0.5 + 0.4 * Math.sin(u * 3 + ph)) * eout(u / 0.8)}" />`;
+  svg.innerHTML = h;
+}
+window.render = async (t) => {
+  ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'].forEach((l) => show(l, false));
+  const cur = document.getElementById('cursor'), ring = document.getElementById('ring'); cur.style.display = ring.style.display = 'none';
+  let flash = 0;
+  const imgs = [];
+  if (t < 3.0) {                                   // 1 · gancho
+    show('L1', true); const img = document.querySelector('#L1 img'); imgs.push(img);
+    img.src = frame('diag', t, N.diag);
+    cam(img, lerp(1.95, 2.15, ease(t / 3)), 880, 370);
+    words(document.getElementById('c1'), '¿Por qué vibra <em>esta bomba</em>?', t, 0.25);
+    document.getElementById('L1').style.opacity = 1;
+  } else if (t < 6.0) {                            // 2 · revelación
+    const u = t - 3.0; show('L2', true); const img = document.querySelector('#L2 img'); imgs.push(img);
+    img.src = frame('hub', u, N.hub);
+    cam(img, lerp(1.25, 1.12, ease(u / 3)), 960, 250);
+    const lock = document.querySelector('#L2 .lock'); const k0 = eout(u / 0.4), k = eout((u - 0.15) / 0.5), k2 = eout((u - 0.5) / 0.5);
+    lock.children[0].style.opacity = k0; lock.children[0].style.transform = `translateY(${(1 - k0) * 16}px)`;
+    lock.children[1].style.opacity = k; lock.children[1].style.transform = `scale(${lerp(0.92, 1, k)})`;
+    lock.children[2].style.opacity = k2; lock.children[2].style.transform = `translateY(${(1 - k2) * 24}px)`;
+    flash = 0.22 * (1 - clamp(u / 0.25));
+  } else if (t < 10.0) {                           // 3 · diagnóstico completo
+    const u = t - 6.0; show('L3', true); const img = document.querySelector('#L3 img'); imgs.push(img);
+    img.src = frame('diag', t, N.diag);
+    // u 0–2: 3D + clic en rayos X · u 2–4: zoom al espectro (pico 1X)
+    const k = ease((u - 1.9) / 0.7);
+    const s = lerp(1.32, 1.75, k), cx = lerp(930, 830, k), cy = lerp(300, 770, k);
+    cam(img, s, cx, cy);
+    const toScr = (x, y) => [(x - cx) * s + 960, (y - cy) * s + 540];
+    if (u < 2.0) {
+      const m = ease((u - 0.1) / 0.75);
+      const [tx, ty] = toScr(864, 72); const [x, y] = [lerp(1250, tx, m), lerp(700, ty, m)];
+      cur.style.display = 'block'; cur.style.left = x + 'px'; cur.style.top = y + 'px';
+      if (u >= 1.0 && u < 1.5) { const r = (u - 1.0) / 0.5; ring.style.display = 'block';
+        const d = 30 + 60 * r; ring.style.width = ring.style.height = d + 'px'; ring.style.left = (tx - d / 2) + 'px'; ring.style.top = (ty - d / 2) + 'px'; ring.style.opacity = 1 - r; }
+      cur.style.opacity = 1 - clamp((u - 1.6) / 0.3);
+    }
+    document.querySelector('#L3 .kicker').style.opacity = eout((u - 0.1) / 0.3);
+    words(document.getElementById('c3'), '<em>14 fallas</em> reales.', t, 6.25);
+    words(document.getElementById('c3b'), 'Encuentra su firma en el <b>espectro</b>.', t, 7.6);
+    const h = lerp(27, 40, eout((u - 1.5) / 0.4));
+    document.getElementById('sh3').style.background = `linear-gradient(180deg,rgba(13,24,39,.98) 0%,rgba(13,24,39,.93) ${h * 0.72}%,rgba(13,24,39,0) ${h}%)`;
+  } else if (t < 13.5) {                           // 4 · Fourier
+    const u = t - 10.0; show('L4', true); const img = document.querySelector('#L4 img'); imgs.push(img);
+    img.src = frame('espectro', u + 1.0, N.espectro);
+    cam(img, lerp(1.4, 1.5, ease(u / 3.5)), 920, 400);
+    document.querySelector('#L4 .kicker').style.opacity = eout((u - 0.1) / 0.3);
+    words(document.getElementById('c4'), 'Mira la <b>FFT</b> por dentro.', t, 10.2);
+  } else if (t < 16.5) {                           // 5 · montaje
+    const u = t - 13.5, i = Math.min(2, Math.floor(u)), v = u - i;
+    const clip = ['rodamiento', 'motor', 'bomba'][i];
+    const cfg = [[1.45, 950, 340], [1.5, 900, 300], [1.45, 960, 330]][i];
+    show('L5', true); const img = document.querySelector('#L5 img'); imgs.push(img);
+    img.src = frame(clip, v, N[clip]);
+    cam(img, cfg[0] + 0.08 * v, cfg[1], cfg[2]);
+    document.getElementById('k5').textContent = ['Rodamiento ampliado ×20', 'Motor eléctrico · MCSA', 'Bombas y ventiladores'][i];
+    words(document.getElementById('c5'), '<b>16 escenas 3D</b> · <em>71 lecciones</em> guiadas', t, 13.6, 0.06);
+    flash = 0.18 * (1 - clamp(v / 0.15)) * (i > 0 ? 1 : 0);
+  } else {                                         // 6 · cierre
+    const u = t - 16.5; show('L6', true); const img = document.querySelector('#L6 img'); imgs.push(img);
+    img.src = frame('hub', 3.0 + u, N.hub);
+    cam(img, lerp(1.0, 1.06, ease(u / 3.5)), 960, 400);
+    const lock = document.querySelector('#L6 .lock'); drawNodes(u);
+    [...lock.children].forEach((c, j) => { const k = eout((u - 0.1 - j * 0.3) / 0.5); c.style.opacity = k; c.style.transform = `translateY(${(1 - k) * 26}px)`; });
+    document.getElementById('L6').style.opacity = 1;
+  }
+  document.getElementById('flash').style.opacity = flash;
+  await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+  await document.fonts.ready;
+};
+</script>
+</body></html>
