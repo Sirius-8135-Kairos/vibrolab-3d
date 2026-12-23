@@ -90,9 +90,10 @@ function draw() { drawSweep(); drawSpec(); drawTable(); $('hdrInfo').textContent
 // ------------------------------------------------------------------ animación
 let last = performance.now();
 function loop(t) {
-  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  const real = (t - last) / 1000, dt = Math.min(0.05, real); last = t;
   if (ramp) {
-    ramp.t += dt; const k = Math.min(1, ramp.t / 9);
+    ramp.t += Math.min(0.4, real);          // dura 9 s también en equipos lentos
+    const k = Math.min(1, ramp.t / 9);
     setRpm(ramp.from + (ramp.to - ramp.from) * k); record(); draw();
     if (k === 1) { const b = ramp.back; ramp = null; setRpm(b); seen = { H: true, V: true }; record(); draw(); }
   }
