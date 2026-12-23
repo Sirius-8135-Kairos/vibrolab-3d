@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resonancia en una máquina · VibroLab 3D · Sirius 8135</title>
+<link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" />
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/lab.css" />
+<style>#charts { grid-template-columns: 1.35fr 1fr; } .stack { display: flex; flex-direction: column; flex: 1; min-height: 0; } .stack canvas { flex: 1; min-height: 0; } .seg button { font-size: 11px; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="back" href="../index.html">← Laboratorio</a><a class="sirius" href="https://www.sirius8135.com" target="_blank" rel="noopener" title="Sirius 8135"><img src="../assets/brand/logo-blanco.png" alt="Sirius 8135" /></a><span class="pname"><span class="logo">〰</span> VibroLab 3D</span> <small>Diagnóstico · Resonancia en una máquina</small></div>
+  <div class="hdr-stats"><button id="btnGuide" class="btn guide-btn">📘 Lecciones guiadas</button><span id="hdrInfo"></span></div>
+</header>
+<div id="app">
+  <aside id="left">
+    <section>
+      <h3>Máquina</h3>
+      <select id="maq"><option value="estructura">Ventilador A · estructura metálica</option><option value="concreto">Ventilador B · bloque de concreto</option></select>
+      <div class="ctl"><div class="row"><span>Velocidad (variador)</span><output id="rpmOut"></output></div>
+        <input type="range" id="rpm" min="600" max="1800" step="5" value="1500" /></div>
+      <label>Dirección del sensor</label>
+      <div class="seg" id="dirSeg"><button data-d="H" class="on">Horizontal</button><button data-d="V">Vertical</button></div>
+      <div class="btnrow"><button class="btn primary" id="btnRun">▶ Arranque 600 → 1800</button><button class="btn" id="btnClear">Borrar puntos</button></div>
+    </section>
+    <section>
+      <h3>Correcciones</h3>
+      <div class="ctl"><div class="row"><span>Desbalance residual</span><output id="eOut"></output></div>
+        <input type="range" id="e" min="2" max="300" step="1" value="10" /></div>
+      <div class="btnrow"><button class="btn" id="btnBal">⚖️ Balancear en sitio</button></div>
+      <label>Estructura (solo ventilador A)
+        <select id="brace"><option value="no">Sin arriostrar</option><option value="parcial">Una riostra</option><option value="completo">Arriostrado completo</option></select></label>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="mass" /> Agregar lastre (+40 % de masa)</label>
+    </section>
+    <section>
+      <h3>Vista</h3>
+      <div class="ctl"><div class="row"><span>Amplificación visual</span><output id="gOut">×1.0</output></div>
+        <input type="range" id="gain" min="0.5" max="4" step="0.1" value="1" /></div>
+    </section>
+  </aside>
+  <main>
+    <div id="viewport"><div class="vpOverlay" style="right:8px;top:8px" id="vpInfo"></div><div id="vpNote">Cámara lenta y movimiento exagerado. Punto rojo: lado pesado del rotor.</div></div>
+    <div id="charts">
+      <div class="panel"><div class="ptitle"><span>1X frente a la velocidad: amplitud y fase</span><label class="chk"><input type="checkbox" id="curve" />Mostrar curva y fn</label></div><div class="stack"><canvas id="cvAmp"></canvas><canvas id="cvPha"></canvas></div></div>
+      <div class="panel"><div class="ptitle"><span>Espectro en la dirección medida</span><label class="chk"><input type="checkbox" id="log" />Log</label></div><canvas id="cvSpec"></canvas></div>
+    </div>
+  </main>
+  <aside id="right">
+    <section>
+      <h3>Lecturas</h3>
+      <table class="runs" id="meas"></table>
+      <div class="tiles" style="margin-top:8px">
+        <div class="tile wide"><div class="tl">Velocidad global</div><div class="tv" id="tOv"></div></div>
+        <div class="tile"><div class="tl">Relación H/V</div><div class="tv" id="tRatio"></div></div>
+        <div class="tile"><div class="tl">Margen a fn</div><div class="tv" id="tMar"></div></div>
+        <div class="tile wide"><div class="tl">Frecuencia natural más cercana</div><div class="tv" id="tFn"></div></div>
+      </div>
+      <div id="advice" class="alert info"></div>
+    </section>
+    <section id="infoPanel"><h3>Teoría</h3><div id="info">
+      <p>Hay <b>resonancia</b> cuando una fuerza periódica coincide con una <b>frecuencia natural</b>. La fuerza no crece: crece la respuesta.</p>
+      <div class="formula">fn = (1/2π)·√(k/m)<br>margen = |fn − f| / f</div>
+      <ul><li><b>Señales en la ruta</b>: una dirección domina, amplitud muy sensible a la velocidad, fase que gira y joroba fija en el piso de ruido.</li>
+        <li><b>Más rigidez</b> sube fn; <b>más masa</b> la baja; el <b>amortiguamiento</b> solo recorta el pico.</li>
+        <li>El margen del 20 % es una <b>regla práctica</b>, no un límite de norma.</li>
+        <li>Zonas de severidad: ISO 10816-3:2009, grupo 2; soporte flexible en el ventilador A y rígido en el B.</li></ul></div></section>
+  </aside>
+</div>
+<script type="module" src="../js/scenes/resmaquina/main.js"></script>
+</body>
+</html>

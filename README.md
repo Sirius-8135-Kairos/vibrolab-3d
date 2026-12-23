@@ -26,6 +26,7 @@ Requiere conexión a internet (three.js se carga desde jsDelivr). `serve.py` des
 | Corrección | Alineación de ejes | `scenes/alineacion.html` |
 | Corrección | Prueba de impacto | `scenes/impacto.html` |
 | Diagnóstico integrador | Motor + bomba con 14 fallas | `scenes/diagnostico.html` |
+| Diagnóstico integrador | Resonancia en una máquina: dos ventiladores | `scenes/resmaquina.html` |
 | Componentes | Rodamiento ampliado | `scenes/rodamiento.html` |
 | Componentes | Turbomáquina y cojinetes de deslizamiento | `scenes/turbo.html` |
 | Componentes | Engranajes y correas | `scenes/engranajes.html` |

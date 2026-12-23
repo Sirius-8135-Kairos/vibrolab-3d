@@ -58,6 +58,12 @@ export const SCENES = [
     desc: 'Máquina completa con desbalance, desalineación, holgura, rodamientos, resonancia, fallas eléctricas y más.',
   },
   {
+    id: 'resmaquina', module: 'diag', order: 4.5, status: 'ok', icon: '📈', minutes: 30, lessons: 4,
+    title: 'Resonancia en una máquina',
+    concepts: ['1X direccional', 'Cambio de fase', 'Arranque y parada', 'Margen de separación', 'Balancear o rigidizar'],
+    desc: 'Dos ventiladores con el mismo 1X alto: uno está desbalanceado y el otro en resonancia. Reconócela en la ruta, confírmala y corrígela.',
+  },
+  {
     id: 'rodamiento', module: 'comp', order: 5, status: 'ok', icon: '⚙️', minutes: 35, lessons: 4,
     title: 'Rodamiento ampliado', concepts: ['Cinemática', 'BPFO/BPFI/BSF/FTF', 'Envolvente', 'Etapas de falla'],
     desc: 'Un rodamiento ×20 con geometría editable: de dónde salen las frecuencias de defecto y cómo detectarlas con la envolvente.',

@@ -1,6 +1,6 @@
 # VibroLab 3D · Plan de continuación (fase 3, revisado)
 
-Estado: 16 escenas, lecciones guiadas automáticas, sliders −/+, animación de descomposición de Fourier,
+Estado: 17 escenas, lecciones guiadas automáticas, sliders −/+, animación de descomposición de Fourier,
 sonido, fallas combinadas y comparación antes/después. Leyenda: [x] implementado · [ ] pendiente.
 Contexto: el simulador se integrará en un LMS que ya gestiona inscripción y seguimiento de estudiantes.
 
@@ -9,6 +9,7 @@ Contexto: el simulador se integrará en un LMS que ya gestiona inscripción y se
 - [x] Balanceo en dos planos (matriz de coeficientes de influencia), continuación de la escena actual.
 - [x] Motor eléctrico en detalle: barras rotas, excentricidad, análisis de corriente (MCSA).
 - [x] Bombas y ventiladores: paso de álabes, recirculación, curva de operación y cavitación con NPSH.
+- [x] Resonancia en una máquina: reconocerla en la ruta, confirmarla con un arranque y corregirla (balancear, rigidizar, masa).
 - [ ] Crecimiento térmico y alineación en caliente.
 - [ ] Análisis de fase avanzado: formas de deflexión operacional (ODS) animadas sobre la máquina.
 
